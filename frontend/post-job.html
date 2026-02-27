@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Post Job</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Post Job</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="layout">
+          <div class="panel sidebar">
+            <div class="nav" onclick="nav('farmers.html')">Dashboard</div>
+            <div class="nav active">Post Job</div>
+            <div class="nav" onclick="nav('my-jobs.html')">My Jobs</div>
+            <div class="nav" onclick="logout()">Logout</div>
+          </div>
+
+          <div class="panel" style="grid-column: span 2;">
+            <h3 style="margin-top:0;">Create Job</h3>
+            <p class="small" id="msg"></p>
+
+            <label class="label">Job Title</label>
+            <input class="input" id="title" placeholder="e.g., Harvesting - Paddy" />
+
+            <label class="label">Location</label>
+            <input class="input" id="location" placeholder="e.g., Guntur" />
+
+            <div class="row">
+              <div style="width:50%;">
+                <label class="label">Wage / day</label>
+                <input class="input" id="wage" placeholder="650" />
+              </div>
+              <div style="width:50%;">
+                <label class="label">Duration</label>
+                <input class="input" id="duration" placeholder="4 days" />
+              </div>
+            </div>
+
+            <label class="label">Workers Needed</label>
+            <input class="input" id="workersNeeded" placeholder="10" />
+
+            <button class="btn full" style="margin-top:12px;" onclick="createJob()">Post Job</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireRole("farmer", "workers.html");
+    renderHeaderControls();
+
+    function setMsg(text, ok = false) {
+      const el = $("msg");
+      el.style.color = ok ? "#1f7a32" : "";
+      el.innerText = text;
+    }
+
+    async function createJob() {
+      const title = $("title").value.trim();
+      const location = $("location").value.trim();
+      const wage = $("wage").value.trim();
+      const duration = $("duration").value.trim();
+      const workersNeeded = $("workersNeeded").value.trim();
+      const farmerPhone = getPhone();
+
+      if (!title || !location || !wage || !duration || !workersNeeded) {
+        setMsg("All fields are required.");
+        return;
+      }
+
+      try {
+        setMsg("Posting...");
+        await api("/api/jobs", {
+          method: "POST",
+          body: JSON.stringify({
+            title,
+            location,
+            wage: Number(wage),
+            duration,
+            workersNeeded: Number(workersNeeded),
+            farmerPhone,
+          }),
+        });
+
+        setMsg("Job posted successfully.", true);
+        $("title").value = "";
+        $("location").value = "";
+        $("wage").value = "";
+        $("duration").value = "";
+        $("workersNeeded").value = "";
+      } catch (e) {
+        setMsg(e.message || "Failed to post job.");
+      }
+    }
+  </script>
+</body>
+</html>

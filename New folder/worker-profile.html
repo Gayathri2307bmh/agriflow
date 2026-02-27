@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow • Worker Profile</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f4;
+      --surface:#ffffff;
+      --text:#101210;
+      --muted:#5a5f5a;
+      --border: rgba(16,18,16,.12);
+
+      --brand:#2f7a3f;
+      --brand2:#1f5a2c;
+
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ===== Topbar ===== */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 84px;
+      padding: 0 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      text-decoration:none;
+      color: var(--text);
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+    .brand__img{
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background:#fff;
+    }
+    .brand__fallback{
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display:none;
+      place-items:center;
+      background: linear-gradient(135deg, var(--brand2), var(--brand));
+      color:#fff;
+      font-size: 18px;
+    }
+    .brand__name{ font-size: 20px; font-weight: 900; }
+
+    .topbar__right{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .chip{
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      font-weight: 900;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      color: var(--text);
+      text-decoration:none;
+      cursor: default;
+    }
+
+    .iconBtn{
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background:#fff;
+      display:grid;
+      place-items:center;
+      text-decoration:none;
+      color: var(--text);
+      font-size: 18px;
+      cursor:pointer;
+    }
+
+    /* ===== Layout ===== */
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px;
+      display:grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+
+    /* ===== Sidebar ===== */
+    .nav{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .nav h3{
+      margin: 8px 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      text-decoration:none;
+      color: var(--text);
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .nav a:hover{ background: rgba(47,122,63,.06); }
+    .nav a.active{
+      border-color: rgba(47,122,63,.25);
+      background: rgba(47,122,63,.08);
+    }
+    .tag{
+      font-size:12px;
+      color: var(--muted);
+      font-weight: 800;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background:#fff;
+      min-width: 34px;
+      text-align:center;
+    }
+
+    /* ===== Main ===== */
+    .main{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    .hero{
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(900px 300px at 10% 0%, rgba(47,122,63,.12), transparent 60%),
+        radial-gradient(900px 300px at 90% 0%, rgba(31,90,44,.10), transparent 60%),
+        linear-gradient(180deg, #ffffff 0%, rgba(246,247,244,.4) 100%);
+    }
+    .hero h1{
+      margin:0;
+      font-size: 22px;
+      letter-spacing: -.3px;
+    }
+    .hero p{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .section{
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child{ border-bottom:none; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+      align-items:start;
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background:#fff;
+    }
+    .card h3{
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .muted{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .row{
+      display:grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    label{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    input, select, textarea{
+      width: 100%;
+      border: 1px solid var(--border);
+      background:#fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline:none;
+      font-weight: 750;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(47,122,63,.55);
+      box-shadow: 0 0 0 4px rgba(47,122,63,.12);
+    }
+    textarea{ min-height: 86px; resize: vertical; }
+
+    .btnRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+      align-items:center;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 900;
+      text-decoration:none;
+      color: var(--text);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    .btn.primary{
+      border:none;
+      background: linear-gradient(90deg, var(--brand2), var(--brand));
+      color:#fff;
+    }
+    .btn.danger{
+      border:none;
+      background:#101210;
+      color:#fff;
+    }
+
+    /* ===== Pills / Badges ===== */
+    .status{
+      font-weight: 900;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .status.good{ border-color: rgba(47,122,63,.45); }
+    .status.warn{ border-color: rgba(240,170,0,.45); }
+    .status.bad{ border-color: rgba(220,0,0,.25); background: rgba(220,0,0,.06); }
+
+    /* ===== Skills chips ===== */
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top: 8px;
+    }
+    .chipSkill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .chipSkill button{
+      border:none;
+      background: transparent;
+      cursor:pointer;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    /* ===== Photo uploader ===== */
+    .photoRow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top: 10px;
+    }
+    .avatar{
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+    .small{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== Availability toggle ===== */
+    .toggleWrap{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:#fff;
+      margin-top: 10px;
+    }
+    .toggleWrap .labelBox{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .toggleWrap .labelBox strong{ font-size: 13px; }
+    .toggleWrap .labelBox span{ font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .switch{
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(16,18,16,.06);
+      position: relative;
+      cursor:pointer;
+      flex: 0 0 auto;
+    }
+    .knob{
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background:#fff;
+      border: 1px solid var(--border);
+      position:absolute;
+      top: 50%;
+      left: 3px;
+      transform: translateY(-50%);
+      transition: left .18s ease;
+    }
+    .switch.on{
+      background: rgba(47,122,63,.18);
+      border-color: rgba(47,122,63,.35);
+    }
+    .switch.on .knob{ left: 25px; }
+
+    /* ===== Toast ===== */
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 999;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 40px rgba(0,0,0,.10);
+      min-width: 260px;
+      display:none;
+    }
+    .toast.show{ display:block; animation: pop .16s ease; }
+    @keyframes pop { from{ transform: translateY(8px); opacity:0 } to{ transform: translateY(0); opacity:1 } }
+    .toast strong{ display:block; font-size: 13px; }
+    .toast span{ display:block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="./workers.html" aria-label="AgriFlow Workers">
+      <img class="brand__img"
+           src="../assets/agriflow-logo.png"
+           alt="AgriFlow"
+           onerror="this.style.display='none'; document.querySelector('.brand__fallback').style.display='grid';" />
+      <span class="brand__fallback" aria-hidden="true">🌿</span>
+      <span class="brand__name">AgriFlow</span>
+    </a>
+
+    <div class="topbar__right">
+      <span class="chip" id="userChip">👤 Worker</span>
+      <button class="iconBtn" id="logoutBtn" title="Logout">⎋</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Sidebar -->
+    <nav class="nav">
+      <h3>Worker Menu</h3>
+
+      <a href="./workers.html">
+        <span>About Workers</span>
+        <span class="tag">Home</span>
+      </a>
+
+      <a href="./workers-jobs.html">
+        <span>Find Jobs</span>
+        <span class="tag" id="jobsCount">0</span>
+      </a>
+
+      <a href="./my-jobs.html">
+        <span>My Jobs</span>
+        <span class="tag" id="appsCount">0</span>
+      </a>
+
+      <a class="active" href="./worker-profile.html">
+        <span>My Profile</span>
+        <span class="tag">Edit</span>
+      </a>
+
+      <a href="./help.html">
+        <span>Help</span>
+        <span class="tag">FAQ</span>
+      </a>
+    </nav>
+
+    <!-- Main -->
+    <section class="main">
+      <div class="hero">
+        <h1>Build your worker profile</h1>
+        <p>Keep it clear. Keep it honest. That’s how you get hired fast.</p>
+      </div>
+
+      <!-- MVP Profile -->
+      <div class="section">
+        <h2 style="margin:0; font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);">
+          MVP Profile (Ship this first)
+        </h2>
+
+        <div class="grid">
+          <!-- Identity -->
+          <div class="card">
+            <h3>
+              Identity
+              <span class="status warn" id="profileCompleteness">⚠️ Incomplete</span>
+            </h3>
+            <div class="muted">Name, phone and photo. No nonsense.</div>
+
+            <div class="photoRow">
+              <img class="avatar" id="avatar" alt="Profile photo preview" />
+              <div style="flex:1;">
+                <div class="row">
+                  <label>Profile Photo</label>
+                  <input type="file" id="photoInput" accept="image/*" />
+                  <div class="small">Saved locally (MVP). Later we upload to server.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <label>Name</label>
+              <input id="name" type="text" placeholder="Full name" />
+            </div>
+
+            <div class="row">
+              <label>Phone</label>
+              <input id="phone" type="tel" placeholder="10-digit phone" />
+            </div>
+
+            <div class="toggleWrap">
+              <div class="labelBox">
+                <strong>Availability</strong>
+                <span id="availHint">Loading...</span>
+              </div>
+              <div class="switch" id="availSwitch" role="switch" aria-checked="false" tabindex="0">
+                <div class="knob" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address + Work -->
+          <div class="card">
+            <h3>Address & Work</h3>
+            <div class="muted">Location helps employers find you quickly.</div>
+
+            <div class="row">
+              <label>District</label>
+              <input id="district" type="text" placeholder="e.g., Anantapur" />
+            </div>
+
+            <div class="row">
+              <label>Village / City</label>
+              <input id="village" type="text" placeholder="e.g., Guntakal" />
+            </div>
+
+            <div class="row">
+              <label>Pincode</label>
+              <input id="pincode" type="text" placeholder="6 digits" />
+            </div>
+
+            <div class="row">
+              <label>Preferred work type</label>
+              <select id="workType">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="seasonal">Seasonal</option>
+                <option value="contract">Contract</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label>Wage expectation (₹/day)</label>
+              <input id="wage" type="number" min="0" placeholder="e.g., 700" />
+            </div>
+
+            <div class="row">
+              <label>UPI ID (optional)</label>
+              <input id="upi" type="text" placeholder="name@bank" />
+              <div class="small">Tip: later we verify payments. For MVP this is optional.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="card" style="margin-top:14px;">
+          <h3>
+            Skills (max 5)
+            <span class="status" id="skillCount">0/5</span>
+          </h3>
+          <div class="muted">Choose only what you can actually do. Fake skills = bad ratings later.</div>
+
+          <div class="row">
+            <label>Add skill</label>
+            <div style="display:flex; gap:10px;">
+              <select id="skillSelect" style="flex:1;">
+                <option value="" selected disabled>Select a skill</option>
+                <option>Harvesting</option>
+                <option>Planting</option>
+                <option>Weeding</option>
+                <option>Spraying</option>
+                <option>Irrigation</option>
+                <option>Tractor helper</option>
+                <option>Nursery work</option>
+                <option>Loading/Unloading</option>
+                <option>General farm labor</option>
+              </select>
+              <button class="btn" id="addSkillBtn" type="button">+ Add</button>
+            </div>
+          </div>
+
+          <div class="chips" id="skillsChips"></div>
+
+          <div class="btnRow">
+            <button class="btn primary" id="saveBtn" type="button">💾 Save Profile</button>
+            <button class="btn" id="previewBtn" type="button">👁️ Preview</button>
+            <button class="btn danger" id="resetBtn" type="button">🧹 Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="section">
+        <h2 style="margin:0; font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);">
+          Phase 2 (Trust + growth)
+        </h2>
+
+        <div class="grid">
+          <!-- KYC -->
+          <div class="card">
+            <h3>
+              KYC verification
+              <span class="status warn" id="kycBadge">⚠️ Not submitted</span>
+            </h3>
+            <div class="muted">MVP: allow submit + status badge. Real verification needs admin approval.</div>
+
+            <div class="row">
+              <label>ID Type</label>
+              <select id="kycType">
+                <option value="aadhaar">Aadhaar</option>
+                <option value="pan">PAN</option>
+                <option value="voter">Voter ID</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label>ID Number</label>
+              <input id="kycNumber" type="text" placeholder="Enter ID number" />
+            </div>
+
+            <div class="row">
+              <label>Upload ID Photo</label>
+              <input type="file" id="kycDoc" accept="image/*" />
+            </div>
+
+            <div class="btnRow">
+              <button class="btn primary" id="submitKycBtn" type="button">✅ Submit KYC</button>
+              <button class="btn" id="fakeVerifyBtn" type="button">🛡️ Admin: Mark Verified</button>
+            </div>
+
+            <div class="small">
+              “Admin: Mark Verified” is only for demo. Remove it when backend exists.
+            </div>
+          </div>
+
+          <!-- Work photos + Admin panel placeholder -->
+          <div class="card">
+            <h3>
+              Work photos
+              <span class="status" id="workPhotoBadge">0 photos</span>
+            </h3>
+            <div class="muted">Optional proof of experience. Helps employers trust you faster.</div>
+
+            <div class="row">
+              <label>Upload work photo</label>
+              <input type="file" id="workPhotoInput" accept="image/*" />
+            </div>
+
+            <div class="chips" id="workPhotosList"></div>
+
+            <div class="card" style="margin-top:12px;">
+              <h3>Admin verification panel (placeholder)</h3>
+              <div class="muted">
+                Later: a separate admin page will review KYC and approve/reject.
+                For now, status is stored locally.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="section">
+        <h2 style="margin:0; font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);">
+          Phase 3 (Money + credibility)
+        </h2>
+
+        <div class="grid">
+          <div class="card">
+            <h3>
+              Verified payments
+              <span class="status warn" id="payBadge">⚠️ Not verified</span>
+            </h3>
+            <div class="muted">
+              Later: verify UPI/bank with backend and protect sensitive data.
+            </div>
+
+            <div class="btnRow">
+              <button class="btn" id="fakePayVerifyBtn" type="button">✅ Admin: Mark Payment Verified</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Ratings & reviews</h3>
+            <div class="muted">
+              Later: after each completed job, employer rates worker.
+              Don’t add this now unless you have job completion flow across pages.
+            </div>
+
+            <div class="card" style="margin-top:12px;">
+              <h3>Dispute / report system</h3>
+              <div class="muted">
+                Later: report employer, block, dispute wages, abuse reports.
+                Needs moderation + logs.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="small" style="margin-top:10px;">
+          Real talk: don’t ship Phase 2/3 without backend. But having UI placeholders keeps your product roadmap visible.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <strong id="toastTitle">Done</strong>
+    <span id="toastMsg">Updated.</span>
+  </div>
+
+  <script>
+    /* ============================
+       AUTH GATE (MVP)
+    ============================ */
+    const authUser = JSON.parse(localStorage.getItem("authUser") || "null");
+    if (!authUser) window.location.href = "./login.html";
+
+    /* ============================
+       Storage keys
+    ============================ */
+    const LS = {
+      profile: "workerProfile",
+      apps: "workerApplications",
+      jobs: "jobs"
+    };
+
+    function readJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+    function writeJSON(key, value){
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    function uid(prefix="id"){
+      return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+    }
+
+    /* ============================
+       Topbar user + logout
+    ============================ */
+    const userChip = document.getElementById("userChip");
+    userChip.textContent = "👤 " + (authUser.name || "Worker");
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("authUser");
+      window.location.href = "./login.html";
+    });
+
+    /* ============================
+       Counters
+    ============================ */
+    try {
+      const apps = readJSON(LS.apps, []);
+      document.getElementById("appsCount").textContent = Array.isArray(apps) ? apps.length : 0;
+      const jobs = readJSON(LS.jobs, []);
+      document.getElementById("jobsCount").textContent = Array.isArray(jobs) ? jobs.length : 0;
+    } catch(e){}
+
+    /* ============================
+       Toast
+    ============================ */
+    const toastEl = document.getElementById("toast");
+    const toastTitle = document.getElementById("toastTitle");
+    const toastMsg = document.getElementById("toastMsg");
+    let toastTimer = null;
+
+    function toast(title, msg){
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    /* ============================
+       Load / Save Profile
+    ============================ */
+    const defaultProfile = {
+      // MVP
+      name: authUser.name || "Worker",
+      phone: authUser.phone || "",
+      photoDataUrl: "",
+      district: "",
+      village: "",
+      pincode: "",
+      skills: [],
+      wage: "",
+      available: true,
+      workType: "daily",
+      upi: "",
+
+      // Phase 2
+      kyc: {
+        status: "not_submitted", // not_submitted | submitted | verified | rejected
+        type: "aadhaar",
+        number: "",
+        docDataUrl: ""
+      },
+      workPhotos: [],
+
+      // Phase 3
+      paymentsVerified: false
+    };
+
+    function getProfile(){
+      const p = readJSON(LS.profile, defaultProfile);
+      // Normalize basics
+      if (!Array.isArray(p.skills)) p.skills = [];
+      if (!Array.isArray(p.workPhotos)) p.workPhotos = [];
+      if (!p.kyc) p.kyc = { status:"not_submitted", type:"aadhaar", number:"", docDataUrl:"" };
+      if (typeof p.available !== "boolean") p.available = true;
+      if (typeof p.paymentsVerified !== "boolean") p.paymentsVerified = false;
+      return p;
+    }
+    function setProfile(p){
+      writeJSON(LS.profile, p);
+    }
+
+    let profile = getProfile();
+
+    /* ============================
+       Bind inputs
+    ============================ */
+    const el = (id) => document.getElementById(id);
+
+    const avatar = el("avatar");
+    const photoInput = el("photoInput");
+
+    const nameEl = el("name");
+    const phoneEl = el("phone");
+
+    const districtEl = el("district");
+    const villageEl = el("village");
+    const pincodeEl = el("pincode");
+
+    const workTypeEl = el("workType");
+    const wageEl = el("wage");
+    const upiEl = el("upi");
+
+    const availSwitch = el("availSwitch");
+    const availHint = el("availHint");
+
+    const skillsChips = el("skillsChips");
+    const skillSelect = el("skillSelect");
+    const addSkillBtn = el("addSkillBtn");
+    const skillCount = el("skillCount");
+
+    const profileCompleteness = el("profileCompleteness");
+
+    // Phase 2
+    const kycBadge = el("kycBadge");
+    const kycType = el("kycType");
+    const kycNumber = el("kycNumber");
+    const kycDoc = el("kycDoc");
+    const submitKycBtn = el("submitKycBtn");
+    const fakeVerifyBtn = el("fakeVerifyBtn");
+
+    const workPhotoInput = el("workPhotoInput");
+    const workPhotosList = el("workPhotosList");
+    const workPhotoBadge = el("workPhotoBadge");
+
+    // Phase 3
+    const payBadge = el("payBadge");
+    const fakePayVerifyBtn = el("fakePayVerifyBtn");
+
+    /* ============================
+       Render functions
+    ============================ */
+    function renderAvailability(){
+      const on = !!profile.available;
+      availSwitch.classList.toggle("on", on);
+      availSwitch.setAttribute("aria-checked", on ? "true" : "false");
+      availHint.textContent = on
+        ? "You are visible to employers (Available ✅)"
+        : "You are hidden from employers (Busy ❌)";
+    }
+
+    function renderSkills(){
+      const skills = profile.skills.slice(0, 5);
+      profile.skills = skills;
+
+      skillsChips.innerHTML = skills.map((s, idx) => `
+        <span class="chipSkill">
+          ${escapeHtml(s)}
+          <button type="button" data-i="${idx}" aria-label="Remove">✕</button>
+        </span>
+      `).join("");
+
+      skillCount.textContent = `${skills.length}/5`;
+
+      // remove handlers
+      skillsChips.querySelectorAll("button[data-i]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-i"));
+          profile.skills.splice(i, 1);
+          setProfile(profile);
+          renderSkills();
+          renderCompleteness();
+          toast("Skill removed", "Updated.");
+        });
+      });
+    }
+
+    function renderKycBadge(){
+      const s = (profile.kyc && profile.kyc.status) || "not_submitted";
+      if (s === "verified"){
+        kycBadge.className = "status good";
+        kycBadge.textContent = "✅ Verified";
+      } else if (s === "submitted"){
+        kycBadge.className = "status warn";
+        kycBadge.textContent = "⏳ Submitted";
+      } else if (s === "rejected"){
+        kycBadge.className = "status bad";
+        kycBadge.textContent = "❌ Rejected";
+      } else {
+        kycBadge.className = "status warn";
+        kycBadge.textContent = "⚠️ Not submitted";
+      }
+    }
+
+    function renderWorkPhotos(){
+      const list = profile.workPhotos || [];
+      workPhotoBadge.textContent = `${list.length} photos`;
+
+      workPhotosList.innerHTML = list.map((p, idx) => `
+        <span class="chipSkill">
+          Photo ${idx+1}
+          <button type="button" data-w="${idx}" aria-label="Remove">✕</button>
+        </span>
+      `).join("");
+
+      workPhotosList.querySelectorAll("button[data-w]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-w"));
+          profile.workPhotos.splice(i, 1);
+          setProfile(profile);
+          renderWorkPhotos();
+          toast("Removed", "Work photo deleted.");
+        });
+      });
+    }
+
+    function renderPayments(){
+      if (profile.paymentsVerified){
+        payBadge.className = "status good";
+        payBadge.textContent = "✅ Verified";
+      } else {
+        payBadge.className = "status warn";
+        payBadge.textContent = "⚠️ Not verified";
+      }
+    }
+
+    function renderCompleteness(){
+      // MVP completeness rules:
+      const okName = !!profile.name && profile.name.trim().length >= 2;
+      const okPhone = /^\d{10}$/.test((profile.phone||"").trim());
+      const okPhoto = !!profile.photoDataUrl;
+      const okLoc = !!profile.district && !!profile.village && /^\d{6}$/.test((profile.pincode||"").trim());
+      const okSkills = Array.isArray(profile.skills) && profile.skills.length > 0 && profile.skills.length <= 5;
+      const okWage = String(profile.wage || "").trim().length > 0;
+
+      const done = okName && okPhone && okPhoto && okLoc && okSkills && okWage;
+
+      profileCompleteness.className = "status " + (done ? "good" : "warn");
+      profileCompleteness.textContent = done ? "✅ Complete" : "⚠️ Incomplete";
+    }
+
+    function renderAll(){
+      avatar.src = profile.photoDataUrl || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72">
+          <rect width="100%" height="100%" rx="16" ry="16" fill="#ffffff"/>
+          <circle cx="36" cy="30" r="12" fill="#e9ece9"/>
+          <rect x="16" y="46" width="40" height="16" rx="8" fill="#e9ece9"/>
+        </svg>
+      `);
+
+      nameEl.value = profile.name || "";
+      phoneEl.value = profile.phone || "";
+
+      districtEl.value = profile.district || "";
+      villageEl.value = profile.village || "";
+      pincodeEl.value = profile.pincode || "";
+
+      workTypeEl.value = profile.workType || "daily";
+      wageEl.value = profile.wage || "";
+      upiEl.value = profile.upi || "";
+
+      kycType.value = profile.kyc?.type || "aadhaar";
+      kycNumber.value = profile.kyc?.number || "";
+
+      renderAvailability();
+      renderSkills();
+      renderKycBadge();
+      renderWorkPhotos();
+      renderPayments();
+      renderCompleteness();
+    }
+
+    /* ============================
+       Events: Availability toggle
+    ============================ */
+    function toggleAvailability(){
+      profile.available = !profile.available;
+      setProfile(profile);
+      renderAvailability();
+      toast("Availability updated", profile.available ? "You’re Available ✅" : "You’re Busy ❌");
+    }
+    availSwitch.addEventListener("click", toggleAvailability);
+    availSwitch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleAvailability();
+      }
+    });
+
+    /* ============================
+       Events: Photo upload (base64)
+    ============================ */
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) return toast("Invalid file", "Please upload an image.");
+      const dataUrl = await fileToDataUrl(file);
+      profile.photoDataUrl = dataUrl;
+      setProfile(profile);
+      renderAll();
+      toast("Photo saved", "Profile photo updated.");
+    });
+
+    /* ============================
+       Events: Skills add
+    ============================ */
+    addSkillBtn.addEventListener("click", () => {
+      const v = (skillSelect.value || "").trim();
+      if (!v) return toast("Pick a skill", "Select one skill to add.");
+
+      if (profile.skills.includes(v)) return toast("Already added", "That skill is already in your list.");
+      if (profile.skills.length >= 5) return toast("Limit reached", "Max 5 skills only.");
+
+      profile.skills.push(v);
+      setProfile(profile);
+      renderSkills();
+      renderCompleteness();
+      toast("Skill added", `${v} added.`);
+    });
+
+    /* ============================
+       Save / Preview / Reset
+    ============================ */
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      profile.name = nameEl.value.trim();
+      profile.phone = phoneEl.value.trim();
+      profile.district = districtEl.value.trim();
+      profile.village = villageEl.value.trim();
+      profile.pincode = pincodeEl.value.trim();
+      profile.workType = workTypeEl.value;
+      profile.wage = wageEl.value;
+      profile.upi = upiEl.value.trim();
+
+      // Light validation
+      if (profile.phone && !/^\d{10}$/.test(profile.phone)) {
+        return toast("Fix phone", "Phone must be 10 digits.");
+      }
+      if (profile.pincode && !/^\d{6}$/.test(profile.pincode)) {
+        return toast("Fix pincode", "Pincode must be 6 digits.");
+      }
+      if (profile.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(profile.upi)) {
+        return toast("Fix UPI", "UPI format looks wrong (example: name@bank).");
+      }
+
+      setProfile(profile);
+      renderCompleteness();
+      toast("Saved", "Profile updated successfully.");
+    });
+
+    document.getElementById("previewBtn").addEventListener("click", () => {
+      const skills = (profile.skills || []).join(", ") || "—";
+      const msg =
+        `Name: ${profile.name || "—"}\n` +
+        `Phone: ${profile.phone || "—"}\n` +
+        `Location: ${profile.village || "—"}, ${profile.district || "—"} - ${profile.pincode || "—"}\n` +
+        `Skills: ${skills}\n` +
+        `Wage: ₹${profile.wage || "—"}/day\n` +
+        `Availability: ${profile.available ? "Available" : "Busy"}\n` +
+        `Work Type: ${profile.workType || "—"}\n` +
+        `UPI: ${profile.upi || "—"}\n` +
+        `KYC: ${profile.kyc?.status || "not_submitted"}\n` +
+        `Payments Verified: ${profile.paymentsVerified ? "Yes" : "No"}`;
+      alert(msg);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset profile data? This clears your saved profile from localStorage.")) return;
+      localStorage.removeItem(LS.profile);
+      profile = getProfile();
+      renderAll();
+      toast("Reset done", "Profile cleared.");
+    });
+
+    /* ============================
+       Phase 2: KYC submission
+    ============================ */
+    kycDoc.addEventListener("change", async () => {
+      const file = kycDoc.files && kycDoc.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) return toast("Invalid file", "Please upload an image.");
+      const dataUrl = await fileToDataUrl(file);
+      profile.kyc.docDataUrl = dataUrl;
+      setProfile(profile);
+      toast("KYC doc added", "Now click Submit KYC.");
+    });
+
+    submitKycBtn.addEventListener("click", () => {
+      profile.kyc.type = kycType.value;
+      profile.kyc.number = kycNumber.value.trim();
+
+      if (!profile.kyc.number || profile.kyc.number.length < 5) {
+        return toast("KYC missing", "Enter a valid ID number.");
+      }
+      if (!profile.kyc.docDataUrl) {
+        return toast("KYC missing", "Upload ID photo.");
+      }
+
+      profile.kyc.status = "submitted";
+      setProfile(profile);
+      renderKycBadge();
+      toast("KYC submitted", "Status: Submitted ⏳ (admin will verify later)");
+    });
+
+    // Demo-only admin verify
+    fakeVerifyBtn.addEventListener("click", () => {
+      if (!confirm("Demo action: Mark KYC as Verified?")) return;
+      profile.kyc.status = "verified";
+      setProfile(profile);
+      renderKycBadge();
+      toast("KYC verified", "Status: Verified ✅");
+    });
+
+    /* ============================
+       Phase 2: Work photos upload
+    ============================ */
+    workPhotoInput.addEventListener("change", async () => {
+      const file = workPhotoInput.files && workPhotoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) return toast("Invalid file", "Please upload an image.");
+
+      const dataUrl = await fileToDataUrl(file);
+      profile.workPhotos.push({ id: uid("wp"), dataUrl, createdAt: Date.now() });
+      setProfile(profile);
+      renderWorkPhotos();
+      toast("Work photo saved", "Added to your profile.");
+    });
+
+    /* ============================
+       Phase 3: Payments verified (demo)
+    ============================ */
+    fakePayVerifyBtn.addEventListener("click", () => {
+      if (!confirm("Demo action: Mark payment as Verified?")) return;
+      profile.paymentsVerified = true;
+      setProfile(profile);
+      renderPayments();
+      toast("Payments verified", "Badge updated ✅");
+    });
+
+    /* ============================
+       Utils
+    ============================ */
+    function fileToDataUrl(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    /* ============================
+       INIT
+    ============================ */
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Farmer Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Farmer Dashboard</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="layout">
+          <div class="panel sidebar">
+            <div class="nav active">Dashboard</div>
+            <div class="nav" onclick="nav('post-job.html')">Post Job</div>
+            <div class="nav" onclick="nav('my-jobs.html')">My Jobs</div>
+            <div class="nav" onclick="nav('help.html')">Help</div>
+            <div class="nav" onclick="logout()">Logout</div>
+          </div>
+
+          <div class="panel" style="grid-column: span 2;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;">Posted Jobs</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn secondary" onclick="load()" style="height:36px;padding:6px 10px;">Refresh</button>
+                <button class="btn" onclick="nav('post-job.html')" style="height:36px;padding:6px 10px;">Post Job</button>
+              </div>
+            </div>
+            <p class="small" id="msg"></p>
+            <div class="grid" id="grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireRole("farmer", "workers.html");
+    renderHeaderControls();
+
+    async function load() {
+      const farmerPhone = getPhone();
+      if (!farmerPhone) {
+        $("msg").innerText = "Missing phone in session. Please login again.";
+        return;
+      }
+      $("msg").innerText = "Loading...";
+      try {
+        const data = await api(`/api/jobs/farmer/${encodeURIComponent(farmerPhone)}`);
+        const jobs = data.jobs || [];
+        $("msg").innerText = jobs.length ? "Manage your hiring from here." : "No jobs posted yet.";
+        render(jobs);
+      } catch (e) {
+        $("msg").innerText = e.message;
+      }
+    }
+
+    function render(jobs) {
+      const grid = $("grid");
+      grid.innerHTML = "";
+      if (!jobs.length) return;
+      jobs.forEach((j) => {
+        const card = document.createElement("div");
+        card.className = "grid-card";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+            <div>
+              <div class="top">${escapeHTML(j.title)}</div>
+              <div class="small">${escapeHTML(j.location)} • ${escapeHTML(j.duration)}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="meta">Rs ${j.wage}/day</div>
+              <div class="small">Need: ${j.workersNeeded}</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    load();
+  </script>
+</body>
+</html>

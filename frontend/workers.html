@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Worker Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Worker Dashboard</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="layout">
+          <div class="panel sidebar">
+            <div class="nav active">Jobs</div>
+            <div class="nav" onclick="nav('help.html')">Help</div>
+            <div class="nav" onclick="logout()">Logout</div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;">Available Jobs</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input id="search" class="input" placeholder="Search title or location" style="height:36px;width:220px;padding:6px" />
+                <button class="btn secondary" onclick="loadJobs()" style="height:36px;padding:6px 10px;">Refresh</button>
+              </div>
+            </div>
+            <p class="small" id="msg"></p>
+            <div id="grid" class="grid"></div>
+          </div>
+
+          <div class="panel">
+            <h3 style="margin:0 0 10px;">My Applications</h3>
+            <p class="small" id="myAppsMsg">Loading...</p>
+            <div id="myAppsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireRole("worker", "farmers.html");
+    renderHeaderControls();
+
+    function badgeClass(status) {
+      if (status === "accepted") return "status-accepted";
+      if (status === "rejected") return "status-rejected";
+      return "status-pending";
+    }
+
+    function statusText(status) {
+      if (status === "accepted") return "Accepted";
+      if (status === "rejected") return "Rejected";
+      return "Pending";
+    }
+
+    async function loadJobs() {
+      $("msg").innerText = "Loading jobs...";
+      try {
+        const jobs = await api("/api/jobs");
+        const q = (document.getElementById('search')?.value || '').trim().toLowerCase();
+        const filtered = jobs.filter(j => {
+          if (!q) return true;
+          return (String(j.title || '') + ' ' + String(j.location || '')).toLowerCase().includes(q);
+        });
+        $("msg").innerText = filtered.length ? "Apply to jobs near you." : "No jobs available.";
+        renderJobs(filtered);
+      } catch (e) {
+        $("msg").innerText = e.message || "Failed to load jobs.";
+      }
+    }
+
+    function renderJobs(jobs) {
+      const grid = $("grid");
+      grid.innerHTML = "";
+      if (!jobs.length) return;
+      jobs.forEach((j) => {
+        const card = document.createElement("div");
+        card.className = "grid-card";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+            <div>
+              <div style="font-weight:800;font-size:16px;">${escapeHTML(j.title)}</div>
+              <div class="small">${escapeHTML(j.location)} • ${escapeHTML(j.duration)}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:800;">Rs ${j.wage}/day</div>
+              <div class="small">Need: ${j.workersNeeded}</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn" style="width:100%;" onclick="applyToJob('${j.id}')">Apply</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function applyToJob(jobId) {
+      const workerName = getName() || "Worker";
+      const phone = getPhone();
+
+      if (!phone) {
+        $("msg").innerText = "Missing phone in session. Login again.";
+        return;
+      }
+
+      try {
+        await api("/api/applications", {
+          method: "POST",
+          body: JSON.stringify({ jobId, workerName, phone }),
+        });
+        $("msg").innerText = "Applied successfully.";
+        loadMyApplications();
+      } catch (e) {
+        $("msg").innerText = e.message || "Failed to apply.";
+      }
+    }
+
+    async function loadMyApplications() {
+      const phone = getPhone();
+      if (!phone) {
+        $("myAppsMsg").innerText = "Missing phone in session.";
+        return;
+      }
+
+      $("myAppsMsg").innerText = "Loading...";
+      $("myAppsList").innerHTML = "";
+
+      try {
+        const data = await api(`/api/applications/worker/${encodeURIComponent(phone)}`);
+        const apps = data.applications || [];
+        $("myAppsMsg").innerText = apps.length ? `Total applications: ${apps.length}` : "No applications yet.";
+        renderMyApplications(apps);
+      } catch (e) {
+        $("myAppsMsg").innerText = e.message || "Failed to load applications.";
+      }
+    }
+
+    function renderMyApplications(apps) {
+      const host = $("myAppsList");
+      host.innerHTML = "";
+      if (!apps.length) return;
+
+      apps.forEach((a) => {
+        const job = a.job || {};
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div style="font-weight:800;">${escapeHTML(job.title || "Unknown Job")}</div>
+            <span class="status-badge ${badgeClass(a.status)}">${statusText(a.status)}</span>
+          </div>
+          <div class="small">Location: ${escapeHTML(job.location || "-")}</div>
+          <div class="small">Wage: ${job.wage ? "Rs " + job.wage + "/day" : "-"}</div>
+          <div class="small">Duration: ${escapeHTML(job.duration || "-")}</div>
+          ${a.status === "accepted" ? `
+            <hr class="sep" />
+            <div class="small"><b>Farmer Contact:</b> ${escapeHTML(job.farmerPhone || "-")}</div>
+            <div class="small"><b>Work Details:</b> ${escapeHTML(job.location || "-")} | ${escapeHTML(job.duration || "-")}</div>
+          ` : ""}
+        `;
+        host.appendChild(div);
+      });
+    }
+
+    loadJobs();
+    loadMyApplications();
+  </script>
+</body>
+</html>

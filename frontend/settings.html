@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Settings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Settings</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="center">
+          <div class="panel card">
+            <h2 style="margin-top:0;">Account Settings</h2>
+
+            <label class="label">Name</label>
+            <input class="input" id="name" placeholder="Your name" />
+
+            <label class="label">Phone (read-only)</label>
+            <input class="input" id="phone" disabled />
+
+            <label class="label">Language</label>
+            <select class="input" id="lang">
+              <option value="en">English</option>
+              <option value="te">Telugu</option>
+              <option value="hi">Hindi</option>
+            </select>
+
+            <button class="btn" style="margin-top:14px;" onclick="save()">Save Changes</button>
+            <p class="small" id="msg" style="margin-top:10px;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    renderHeaderControls();
+    $("name").value = getName();
+    $("phone").value = getPhone();
+    $("lang").value = getLang();
+
+    function save(){
+      localStorage.setItem("name", $("name").value.trim());
+      localStorage.setItem("lang", $("lang").value);
+      $("msg").innerText = "Settings saved.";
+      setTimeout(() => window.location.reload(), 400);
+    }
+  </script>
+</body>
+</html>

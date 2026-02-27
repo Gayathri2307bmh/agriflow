@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow • Workers</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f4;
+      --surface:#ffffff;
+      --text:#101210;
+      --muted:#5a5f5a;
+      --border: rgba(16,18,16,.12);
+
+      --brand:#2f7a3f;
+      --brand2:#1f5a2c;
+
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ====== Topbar ====== */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 20;
+
+      height: 84px;
+      padding: 0 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      text-decoration:none;
+      color: var(--text);
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+
+    .brand__img{
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background:#fff;
+    }
+
+    .brand__fallback{
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display:none;
+      place-items:center;
+      background: linear-gradient(135deg, var(--brand2), var(--brand));
+      color:#fff;
+      font-size: 18px;
+    }
+
+    .brand__name{
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .topbar__right{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .langSelect{
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      font-weight: 800;
+      color: var(--text);
+      cursor:pointer;
+      outline:none;
+    }
+    .langSelect:focus{
+      border-color: rgba(47,122,63,.55);
+      box-shadow: 0 0 0 4px rgba(47,122,63,.12);
+    }
+
+    .iconBtn{
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background:#fff;
+      display:grid;
+      place-items:center;
+      text-decoration:none;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    /* ====== Layout ====== */
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px;
+      display:grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+
+    /* ====== Sidebar ====== */
+    .nav{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .nav h3{
+      margin: 8px 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      text-decoration:none;
+      color: var(--text);
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .nav a:hover{ background: rgba(47,122,63,.06); }
+    .nav a.active{
+      border-color: rgba(47,122,63,.25);
+      background: rgba(47,122,63,.08);
+    }
+    .tag{
+      font-size:12px;
+      color: var(--muted);
+      font-weight: 800;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background:#fff;
+      min-width: 34px;
+      text-align:center;
+    }
+
+    /* ====== Main ====== */
+    .main{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+
+    .hero{
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(900px 300px at 10% 0%, rgba(47,122,63,.12), transparent 60%),
+        radial-gradient(900px 300px at 90% 0%, rgba(31,90,44,.10), transparent 60%),
+        linear-gradient(180deg, #ffffff 0%, rgba(246,247,244,.4) 100%);
+    }
+    .hero h1{
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.3px;
+    }
+    .hero p{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .section{
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child{ border-bottom:none; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .row{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background:#fff;
+    }
+    .row h4{
+      margin:0;
+      font-size: 14px;
+      font-weight: 900;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content:space-between;
+    }
+    .row p{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .cta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 900;
+      text-decoration:none;
+      color: var(--text);
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    .btn.primary{
+      border: none;
+      background: linear-gradient(90deg, var(--brand2), var(--brand));
+      color:#fff;
+    }
+    .btn.danger{
+      border: none;
+      background: #101210;
+      color:#fff;
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    .tiny{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    /* ====== MVP Widgets ====== */
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      font-weight: 900;
+      font-size: 12px;
+      color: var(--text);
+      white-space:nowrap;
+    }
+
+    .status{
+      font-weight: 900;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background:#fff;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .status.pending{ border-color: rgba(240,170,0,.45); }
+    .status.accepted{ border-color: rgba(47,122,63,.45); }
+    .status.completed{ border-color: rgba(16,18,16,.25); opacity:.9; }
+
+    .subgrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Toggle */
+    .toggleWrap{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:#fff;
+    }
+    .toggleWrap .label{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .toggleWrap .label strong{
+      font-size: 13px;
+    }
+    .toggleWrap .label span{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .switch{
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(16,18,16,.06);
+      position: relative;
+      cursor:pointer;
+      flex: 0 0 auto;
+    }
+    .knob{
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background:#fff;
+      border: 1px solid var(--border);
+      position:absolute;
+      top: 50%;
+      left: 3px;
+      transform: translateY(-50%);
+      transition: left .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .switch.on{
+      background: rgba(47,122,63,.18);
+      border-color: rgba(47,122,63,.35);
+    }
+    .switch.on .knob{ left: 25px; }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 999;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 40px rgba(0,0,0,.10);
+      min-width: 240px;
+      display:none;
+    }
+    .toast.show{ display:block; animation: pop .16s ease; }
+    @keyframes pop { from{ transform: translateY(8px); opacity:0 } to{ transform: translateY(0); opacity:1 } }
+    .toast strong{ display:block; font-size: 13px; }
+    .toast span{ display:block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    /* Modal */
+    .modalBack{
+      position: fixed;
+      inset: 0;
+      background: rgba(16,18,16,.35);
+      display:none;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modalBack.show{
+      display:grid;
+      place-items:center;
+    }
+    .modal{
+      width: min(520px, 100%);
+      background:#fff;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow:hidden;
+      box-shadow: 0 18px 55px rgba(0,0,0,.18);
+    }
+    .modalHead{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: linear-gradient(180deg, #fff 0%, rgba(246,247,244,.6) 100%);
+    }
+    .modalHead strong{ font-size: 14px; }
+    .modalBody{
+      padding: 14px 16px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .modalFoot{
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+      .grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="workers.html" aria-label="AgriFlow Home">
+      <img class="brand__img"
+           src="../assets/agriflow-logo.png"
+           alt="AgriFlow"
+           onerror="this.style.display='none'; document.querySelector('.brand__fallback').style.display='grid';" />
+
+      <span class="brand__fallback" aria-hidden="true">🌿</span>
+      <span class="brand__name">AgriFlow</span>
+    </a>
+
+    <div class="topbar__right">
+      <select class="langSelect" id="langSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="te">TE</option>
+        <option value="hi">HI</option>
+      </select>
+
+      <a class="iconBtn" href="worker-profile.html" aria-label="Profile">👤</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Sidebar -->
+    <nav class="nav">
+      <h3>Worker Menu</h3>
+
+      <a class="active" href="workers.html">
+        <span>About Workers</span>
+        <span class="tag">Home</span>
+      </a>
+
+      <a href="./workers-jobs.html">
+      <span>Find Jobs</span>
+      <span class="tag" id="jobsCount">0</span>
+      </a>
+
+      <a href="./my-jobs.html">
+      <span>My Jobs</span>
+      <span class="tag" id="appsCount">0</span>
+      </a>
+
+      <a href="worker-profile.html">
+        <span>My Profile</span>
+        <span class="tag">Edit</span>
+      </a>
+
+      <a href="help.html">
+        <span>Help</span>
+        <span class="tag">FAQ</span>
+      </a>
+
+      <a href="logout.html">
+        <span>Logout</span>
+        <span class="tag">Exit</span>
+      </a>
+    </nav>
+
+    <!-- Main -->
+    <section class="main">
+      <div class="hero">
+        <h1>Work when you want. Earn what you need.</h1>
+        <p>Simple hiring. Clear wages. Fast applications. No drama.</p>
+
+        <div class="cta">
+          <a class="btn primary" href="worker-profile.html">✅ Create Profile</a>
+          <a class="btn" href="find-jobs.html">🔎 Find Jobs</a>
+          <a class="btn" href="worker-applications.html">📌 Track Applications</a>
+        </div>
+
+        <div class="tiny">
+          Tip: Keep your skills few and clear. More skills = worse matching.
+        </div>
+      </div>
+
+      <!-- ✅ NEW: Worker availability + Application flow MVP controls -->
+      <div class="section">
+        <h3 style="margin:0; font-size:14px; letter-spacing:.04em;">Your live status (MVP)</h3>
+
+        <div class="toggleWrap">
+          <div class="label">
+            <strong>Availability</strong>
+            <span id="availHint">Loading...</span>
+          </div>
+
+          <div class="switch" id="availSwitch" role="switch" aria-checked="false" tabindex="0">
+            <div class="knob" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="cta" style="margin-top:12px;">
+          <button class="btn" id="btnCreateDemoApp">➕ Create demo application</button>
+          <button class="btn primary" id="btnSimAccept">✅ Employer: Accept (simulate)</button>
+          <button class="btn" id="btnSimComplete">🏁 Employer: Mark Completed</button>
+          <button class="btn danger" id="btnResetMvp">🧹 Reset MVP data</button>
+        </div>
+
+        <div class="tiny">
+          This is a simulation: it updates your application statuses in localStorage to prove the flow works.
+        </div>
+
+        <div class="subgrid" id="appsPreview" aria-live="polite" style="margin-top:12px;">
+          <!-- applications preview renders here -->
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 style="margin:0; font-size:14px; letter-spacing:.04em;">How it works</h3>
+
+        <div class="grid">
+          <div class="row">
+            <h4>1) Create your profile <span class="pill">Profile</span></h4>
+            <p>Add district, 3–5 skills, and availability.</p>
+          </div>
+          <div class="row">
+            <h4>2) Apply in one click <span class="status pending">⏳ Pending</span></h4>
+            <p>Pick a job nearby and apply instantly.</p>
+          </div>
+          <div class="row">
+            <h4>3) Get selected <span class="status accepted">✅ Accepted</span></h4>
+            <p>Track acceptance in “My Applications”.</p>
+          </div>
+          <div class="row">
+            <h4>4) Get paid <span class="status completed">🏁 Completed</span></h4>
+            <p>Payment happens as per farmer confirmation (MVP flow).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 style="margin:0; font-size:14px; letter-spacing:.04em;">Trust & Safety</h3>
+
+        <div class="grid">
+          <div class="row">
+            <h4>Transparent wages</h4>
+            <p>No hidden cuts. You see the wage before applying.</p>
+          </div>
+          <div class="row">
+            <h4>Report & block</h4>
+            <p>Bad listing? Report it. Keep the marketplace clean.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <strong id="toastTitle">Done</strong>
+    <span id="toastMsg">Updated.</span>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modalHead">
+        <strong id="modalTitle">Confirm</strong>
+        <button class="btn" id="modalClose" type="button">✖</button>
+      </div>
+      <div class="modalBody" id="modalBody">
+        Are you sure?
+      </div>
+      <div class="modalFoot">
+        <button class="btn" id="modalCancel" type="button">Cancel</button>
+        <button class="btn primary" id="modalOk" type="button">Yes, do it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================
+       Storage helpers (MVP)
+    ============================ */
+    const LS = {
+      lang: "lang",
+      profile: "workerProfile",
+      apps: "workerApplications",
+      jobs: "jobs"
+    };
+
+    function readJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch(e){ return fallback; }
+    }
+    function writeJSON(key, value){
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    function uid(prefix="id"){
+      return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+    }
+
+    /* ============================
+       Toast
+    ============================ */
+    const toastEl = document.getElementById("toast");
+    const toastTitle = document.getElementById("toastTitle");
+    const toastMsg = document.getElementById("toastMsg");
+    let toastTimer = null;
+
+    function toast(title, msg){
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    /* ============================
+       Modal confirm
+    ============================ */
+    const modalBack = document.getElementById("modalBack");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalOk = document.getElementById("modalOk");
+    const modalCancel = document.getElementById("modalCancel");
+    const modalClose = document.getElementById("modalClose");
+
+    let modalResolve = null;
+
+    function openConfirm(title, body){
+      modalTitle.textContent = title;
+      modalBody.textContent = body;
+      modalBack.classList.add("show");
+      modalBack.setAttribute("aria-hidden","false");
+
+      return new Promise((resolve) => {
+        modalResolve = resolve;
+      });
+    }
+    function closeConfirm(result){
+      modalBack.classList.remove("show");
+      modalBack.setAttribute("aria-hidden","true");
+      if (modalResolve) modalResolve(result);
+      modalResolve = null;
+    }
+
+    modalOk.addEventListener("click", () => closeConfirm(true));
+    modalCancel.addEventListener("click", () => closeConfirm(false));
+    modalClose.addEventListener("click", () => closeConfirm(false));
+    modalBack.addEventListener("click", (e) => {
+      if (e.target === modalBack) closeConfirm(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBack.classList.contains("show")) closeConfirm(false);
+    });
+
+    /* ============================
+       Language persist
+    ============================ */
+    const langSelect = document.getElementById("langSelect");
+    const savedLang = localStorage.getItem(LS.lang) || "en";
+    langSelect.value = savedLang;
+
+    langSelect.addEventListener("change", () => {
+      localStorage.setItem(LS.lang, langSelect.value);
+      toast("Language saved", "We’ll wire translations later.");
+    });
+
+    /* ============================
+       Availability toggle (Worker profile)
+       Stored in workerProfile.available
+    ============================ */
+    const availSwitch = document.getElementById("availSwitch");
+    const availHint = document.getElementById("availHint");
+
+    function getProfile(){
+      const p = readJSON(LS.profile, {
+        name: "Worker",
+        district: "",
+        skills: [],
+        available: true
+      });
+      // Normalize
+      if (typeof p.available !== "boolean") p.available = true;
+      return p;
+    }
+    function setProfile(p){
+      writeJSON(LS.profile, p);
+    }
+
+    function renderAvailability(){
+      const p = getProfile();
+      const on = !!p.available;
+
+      availSwitch.classList.toggle("on", on);
+      availSwitch.setAttribute("aria-checked", on ? "true" : "false");
+
+      availHint.textContent = on
+        ? "You are visible to employers (Available ✅)"
+        : "You are hidden from employers (Busy ❌)";
+
+      // Optional: also reflect in title badge or wherever later
+    }
+
+    function toggleAvailability(){
+      const p = getProfile();
+      p.available = !p.available;
+      setProfile(p);
+      renderAvailability();
+      toast("Availability updated", p.available ? "You’re Available ✅" : "You’re Busy ❌");
+    }
+
+    availSwitch.addEventListener("click", toggleAvailability);
+    availSwitch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleAvailability();
+      }
+    });
+
+    /* ============================
+       Application status flow (Pending -> Accepted -> Completed)
+       Stored in workerApplications[]
+    ============================ */
+    function getApps(){
+      const apps = readJSON(LS.apps, []);
+      return Array.isArray(apps) ? apps : [];
+    }
+    function setApps(apps){
+      writeJSON(LS.apps, apps);
+    }
+
+    function statusLabel(s){
+      if (s === "accepted") return { cls:"accepted", icon:"✅", text:"Accepted" };
+      if (s === "completed") return { cls:"completed", icon:"🏁", text:"Completed" };
+      return { cls:"pending", icon:"⏳", text:"Pending" };
+    }
+
+    function renderAppsPreview(){
+      const box = document.getElementById("appsPreview");
+      const apps = getApps();
+
+      // Counters
+      document.getElementById("appsCount").textContent = apps.length;
+
+      if (!apps.length){
+        box.innerHTML = `
+          <div class="row">
+            <h4>No applications yet <span class="status pending">⏳ Pending</span></h4>
+            <p>Create a demo application to test the full flow, or apply from Find Jobs.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Show latest 3
+      const latest = [...apps].sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).slice(0,3);
+
+      box.innerHTML = latest.map(app => {
+        const st = statusLabel(app.status);
+        const meta = [
+          app.jobTitle ? `Job: ${app.jobTitle}` : null,
+          app.farmName ? `Employer: ${app.farmName}` : null,
+          app.wage ? `Wage: ₹${app.wage}/day` : null
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="row">
+            <h4>
+              ${app.jobTitle || "Application"}
+              <span class="status ${st.cls}">${st.icon} ${st.text}</span>
+            </h4>
+            <p>${meta || "No details yet."}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function createDemoApplication(){
+      const apps = getApps();
+      const demo = {
+        id: uid("app"),
+        jobTitle: "Harvesting helper",
+        farmName: "Ramesh Farms",
+        wage: 700,
+        status: "pending",
+        createdAt: Date.now()
+      };
+      apps.push(demo);
+      setApps(apps);
+      renderAppsPreview();
+      toast("Application created", "Status: Pending ⏳");
+    }
+
+    function findFirstByStatus(apps, status){
+      return apps.find(a => (a.status || "pending") === status);
+    }
+
+    async function simulateAccept(){
+      const apps = getApps();
+      const target = findFirstByStatus(apps, "pending");
+      if (!target){
+        toast("Nothing to accept", "No Pending applications found.");
+        return;
+      }
+
+      const ok = await openConfirm(
+        "Employer confirmation",
+        "Simulate employer accepting this worker? Status will move: Pending → Accepted."
+      );
+      if (!ok) return;
+
+      target.status = "accepted";
+      setApps(apps);
+      renderAppsPreview();
+      toast("Confirmed ✅", "Status moved to Accepted.");
+    }
+
+    async function simulateComplete(){
+      const apps = getApps();
+      const target = findFirstByStatus(apps, "accepted");
+      if (!target){
+        toast("Nothing to complete", "No Accepted applications found.");
+        return;
+      }
+
+      const ok = await openConfirm(
+        "Mark job completed",
+        "Simulate job completion? Status will move: Accepted → Completed."
+      );
+      if (!ok) return;
+
+      target.status = "completed";
+      setApps(apps);
+      renderAppsPreview();
+      toast("Completed 🏁", "Status moved to Completed.");
+    }
+
+    async function resetMvp(){
+      const ok = await openConfirm(
+        "Reset MVP data",
+        "This will clear workerProfile and workerApplications from localStorage. Continue?"
+      );
+      if (!ok) return;
+
+      localStorage.removeItem(LS.profile);
+      localStorage.removeItem(LS.apps);
+      renderAvailability();
+      renderAppsPreview();
+      toast("Reset done", "MVP data cleared.");
+    }
+
+    document.getElementById("btnCreateDemoApp").addEventListener("click", createDemoApplication);
+    document.getElementById("btnSimAccept").addEventListener("click", simulateAccept);
+    document.getElementById("btnSimComplete").addEventListener("click", simulateComplete);
+    document.getElementById("btnResetMvp").addEventListener("click", resetMvp);
+
+    /* ============================
+       Jobs count (optional)
+    ============================ */
+    function renderJobsCount(){
+      try {
+        const jobs = readJSON(LS.jobs, []);
+        document.getElementById("jobsCount").textContent = Array.isArray(jobs) ? jobs.length : 0;
+      } catch(e){}
+    }
+
+    /* ============================
+       Init
+    ============================ */
+    renderAvailability();
+    renderAppsPreview();
+    renderJobsCount();
+  </script>
+</body>
+</html>

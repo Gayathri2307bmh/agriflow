@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow • Jobs</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f4;
+      --surface:#ffffff;
+      --text:#101210;
+      --muted:#5a5f5a;
+      --border: rgba(16,18,16,.12);
+
+      --brand:#2f7a3f;
+      --brand2:#1f5a2c;
+
+      --radius:16px;
+      --shadow: 0 14px 40px rgba(0,0,0,.08);
+      --shadow-soft: 0 10px 22px rgba(0,0,0,.06);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ===== Top bar ===== */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246,247,244,.84);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 160px;
+    }
+    .brand-badge{
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), #55b36b);
+      box-shadow: 0 10px 18px rgba(47,122,63,.22);
+    }
+    .brand h1{ font-size: 14px; margin:0; letter-spacing:.2px; }
+    .brand p{ margin:0; font-size:12px; color: var(--muted); }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip b{ color: var(--text); font-weight: 700; }
+
+    /* ===== Layout ===== */
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 92px;
+    }
+    .hero{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .hero h2{ margin:0; font-size: 22px; line-height: 1.15; letter-spacing: .2px; }
+    .hero p{ margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+    /* ===== Search + Filters ===== */
+    .tools{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr .8fr .8fr;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+    @media (max-width: 840px){ .tools{ grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 460px){ .tools{ grid-template-columns: 1fr; } }
+
+    .field{
+      background: rgba(255,255,255,.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      padding: 10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-height: 44px;
+    }
+    .field input, .field select{
+      border:0; outline:0; width:100%;
+      background: transparent;
+      font-size: 14px; color: var(--text);
+    }
+    .field label{ font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    /* Mobile filter button */
+    .filter-btn{
+      display:none;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.85);
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      padding: 10px 12px;
+      cursor:pointer;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+    @media (max-width: 640px){
+      .tools{ grid-template-columns: 1fr auto; }
+      .tools .field:nth-child(2),
+      .tools .field:nth-child(3),
+      .tools .field:nth-child(4){ display:none; }
+      .filter-btn{ display:inline-flex; align-items:center; gap:8px; }
+    }
+
+    /* ===== Jobs grid ===== */
+    .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 840px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .card-inner{
+      padding: 14px;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top{
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .job-title{
+      margin:0;
+      font-size: 16px;
+      font-weight: 800;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+
+    .applied-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      background:rgba(47,122,63,.12);
+      border:1px solid rgba(47,122,63,.25);
+      color:var(--brand2);
+      white-space: nowrap;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(47,122,63,.22);
+      background: rgba(47,122,63,.08);
+      color: var(--brand2);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .wage{ display:flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+    .wage .amount{ font-size: 26px; font-weight: 900; }
+    .wage .unit{ color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .payline{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(16,18,16,.10);
+      background: rgba(16,18,16,.03);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .badge.today{ background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.22); color: #065f46; }
+    .badge.tomorrow{ background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.22); color: #92400e; }
+
+    .subline{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .subline b{ color: var(--text); }
+
+    .meta{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(16,18,16,.14);
+    }
+    .meta-item{
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(16,18,16,.03);
+      border: 1px solid rgba(16,18,16,.06);
+      min-height: 52px;
+    }
+    .meta-item .k{ color: var(--muted); font-size: 12px; }
+    .meta-item .v{ color: var(--text); font-size: 13px; font-weight: 800; }
+
+    .benefits{ display:flex; flex-wrap: wrap; gap: 8px; }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16,18,16,.10);
+      background: rgba(47,122,63,.06);
+      color: var(--brand2);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pill.neutral{ background: rgba(16,18,16,.04); color: var(--text); }
+
+    .actions{ display:flex; gap: 10px; }
+    .btn{
+      border:0;
+      outline:0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor:pointer;
+      width: 100%;
+      transition: transform .08s ease;
+    }
+    .btn:active{ transform: scale(.98); }
+    .btn.view{ background: rgba(16,18,16,.06); color: var(--text); border: 1px solid rgba(16,18,16,.10); }
+    .btn.apply{ background: linear-gradient(135deg, var(--brand), #55b36b); color:#fff; box-shadow: 0 12px 20px rgba(47,122,63,.22); }
+
+    .btn.apply.outline{
+      background: transparent;
+      color: var(--brand2);
+      border: 2px solid rgba(47,122,63,.35);
+      box-shadow: none;
+    }
+    .btn.apply[disabled]{
+      cursor: not-allowed;
+      opacity: .85;
+    }
+
+    /* ===== Bottom nav ===== */
+    .bottom-nav{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 60;
+    }
+    .bottom-inner{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .navbtn{
+      display:flex;
+      flex-direction: column;
+      align-items:center;
+      justify-content:center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor:pointer;
+    }
+    .navbtn.active{
+      background: rgba(47,122,63,.10);
+      border-color: rgba(47,122,63,.18);
+      color: var(--brand2);
+    }
+    .dot{ width: 8px; height: 8px; border-radius: 999px; background: currentColor; opacity: .7; }
+
+    /* ===== Job Details Modal ===== */
+    .modal{
+      position: fixed;
+      inset: 0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      background: rgba(0,0,0,.35);
+      z-index: 100;
+    }
+    .modal.open{ display:flex; }
+    .modal-sheet{
+      width: min(720px, 100%);
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      max-height: min(86vh, 760px);
+      display:flex;
+      flex-direction: column;
+    }
+    .sheet-head{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 10px;
+    }
+    .sheet-head h3{ margin:0; font-size: 16px; font-weight: 900; }
+    .sheet-head p{ margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .x{
+      border:0;
+      background: rgba(16,18,16,.06);
+      color: var(--text);
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      cursor:pointer;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .sheet-scroll{
+      padding: 14px;
+      overflow:auto;
+      display:grid;
+      gap: 10px;
+    }
+    .section-title{
+      margin: 4px 0 0;
+      font-size: 12px;
+      letter-spacing: .16em;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .detail-card{
+      border: 1px solid rgba(16,18,16,.10);
+      border-radius: 14px;
+      background: rgba(16,18,16,.03);
+      padding: 12px;
+      display:grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .detail-row{
+      display:flex;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .detail-row span{ color: var(--muted); }
+    .detail-row b{ font-weight: 900; }
+
+    .link{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      color: var(--brand2);
+      text-decoration: none;
+      font-weight: 900;
+      border: 1px solid rgba(47,122,63,.18);
+      background: rgba(47,122,63,.08);
+      padding: 8px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .sticky-apply{
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+      padding: 12px;
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .sticky-apply .mini{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sticky-apply .mini b{ color: var(--text); font-size: 14px; }
+
+    /* ===== Toast ===== */
+    .toast{
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 88px;
+      background: rgba(16,18,16,.92);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display:none;
+      z-index: 120;
+    }
+    .toast.show{ display:block; }
+
+    /* ===== Mobile Filter Bottom Sheet ===== */
+    .filter-overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.35);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding: 14px;
+      z-index: 130;
+    }
+    .filter-overlay.open{ display:flex; }
+
+    .filter-sheet{
+      width: min(560px, 100%);
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .filter-head{
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .filter-head h3{ margin:0; font-size: 15px; font-weight: 900; }
+    .filter-body{ padding: 14px; display:grid; gap: 10px; }
+    .filter-body .field{ box-shadow:none; background: rgba(16,18,16,.03); }
+    .filter-actions{
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      display:flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true"></div>
+        <div>
+          <h1>AgriFlow</h1>
+          <p>Worker • Jobs Feed</p>
+        </div>
+      </div>
+      <div class="chip" title="Current location">
+        📍 <b>Near you</b> • 5 km
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h2>Find work fast.</h2>
+        <p>Clear wage, clear location, clear timing. Tap apply and go.</p>
+      </div>
+      <div class="chip" id="countChip">0 jobs</div>
+    </section>
+
+    <section class="tools" aria-label="Search and filters">
+      <div class="field">
+        <label for="q">🔎</label>
+        <input id="q" type="text" placeholder="Search: harvesting, packing, planting..." />
+      </div>
+
+      <div class="field">
+        <label for="type">Type</label>
+        <select id="type">
+          <option value="">All</option>
+          <option value="Harvesting">Harvesting</option>
+          <option value="Planting">Planting</option>
+          <option value="Packing">Packing</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort">
+          <option value="near">Nearest</option>
+          <option value="wage">Highest wage</option>
+          <option value="date">Soonest date</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="dist">Distance</label>
+        <select id="dist">
+          <option value="999">Any</option>
+          <option value="2">≤ 2 km</option>
+          <option value="5" selected>≤ 5 km</option>
+          <option value="10">≤ 10 km</option>
+        </select>
+      </div>
+
+      <button class="filter-btn" type="button" id="openFilters">⚙️ Filters</button>
+    </section>
+
+    <section class="grid" id="jobsGrid" aria-label="Jobs list"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <div class="bottom-inner">
+      <button class="navbtn" type="button" onclick="location.href='index.html'"><div class="dot"></div>Home</button>
+      <button class="navbtn active" type="button"><div class="dot"></div>Jobs</button>
+      <button class="navbtn" type="button" onclick="location.href='my-jobs.html'"><div class="dot"></div>My Jobs</button>
+      <button class="navbtn" type="button" onclick="location.href='profile.html'"><div class="dot"></div>Profile</button>
+    </div>
+  </nav>
+
+  <!-- Job Details Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Job details">
+    <div class="modal-sheet" role="document">
+      <div class="sheet-head">
+        <div>
+          <h3 id="mTitle">Job details</h3>
+          <p id="mSub">Wage • Location • Time</p>
+        </div>
+        <button class="x" id="closeModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-scroll" id="mScroll">
+        <div class="section-title">Location</div>
+        <div class="detail-card">
+          <div class="detail-row"><span>Address</span><b id="mAddress">—</b></div>
+          <a class="link" id="mMap" href="#" target="_blank" rel="noopener">🗺️ Open in Maps</a>
+        </div>
+
+        <div class="section-title">Work</div>
+        <div class="detail-card">
+          <div class="detail-row"><span>Date</span><b id="mDate">—</b></div>
+          <div class="detail-row"><span>Start</span><b id="mStart">—</b></div>
+          <div class="detail-row"><span>Hours</span><b id="mHours">—</b></div>
+          <div class="detail-row"><span>Workers needed</span><b id="mNeed">—</b></div>
+        </div>
+
+        <div class="section-title">Pay</div>
+        <div class="detail-card">
+          <div class="detail-row"><span>Wage</span><b id="mWage">—</b></div>
+          <div class="detail-row"><span>Payment</span><b id="mPay">—</b></div>
+        </div>
+
+        <div class="section-title">Requirements</div>
+        <div class="detail-card" id="mReq">—</div>
+
+        <div class="section-title">Employer</div>
+        <div class="detail-card">
+          <div class="detail-row"><span>Name</span><b id="mEmp">—</b></div>
+          <div class="detail-row"><span>Rating</span><b id="mRating">—</b></div>
+        </div>
+      </div>
+
+      <!-- Sticky Apply -->
+      <div class="sticky-apply">
+        <div class="mini">
+          <span>You're applying for</span>
+          <b id="mMiniTitle">—</b>
+        </div>
+        <button class="btn apply" id="mApply" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Applied ✅</div>
+
+  <!-- Mobile Filter Bottom Sheet -->
+  <div class="filter-overlay" id="filterOverlay" aria-hidden="true">
+    <div class="filter-sheet" role="dialog" aria-modal="true" aria-label="Filters">
+      <div class="filter-head">
+        <h3>Filters</h3>
+        <button class="x" id="closeFilters" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="filter-body">
+        <div class="field">
+          <label for="mType">Type</label>
+          <select id="mType">
+            <option value="">All</option>
+            <option value="Harvesting">Harvesting</option>
+            <option value="Planting">Planting</option>
+            <option value="Packing">Packing</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="mSort">Sort</label>
+          <select id="mSort">
+            <option value="near">Nearest</option>
+            <option value="wage">Highest wage</option>
+            <option value="date">Soonest date</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="mDist">Distance</label>
+          <select id="mDist">
+            <option value="999">Any</option>
+            <option value="2">≤ 2 km</option>
+            <option value="5">≤ 5 km</option>
+            <option value="10">≤ 10 km</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn view" id="resetFilters" type="button">Reset</button>
+        <button class="btn apply" id="applyFilters" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================
+       Applications storage (REAL MVP FLOW)
+    ============================ */
+    const APPS_KEY = "workerApplications";
+    const AUTH_KEY = "authUser";
+
+    function readJSON(key, fallback){
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    }
+    function writeJSON(key, value){
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+    function uid(prefix="id"){
+      return prefix + "_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+    }
+
+    function getAuthUser(){
+      return readJSON(AUTH_KEY, null);
+    }
+    function getApps(){
+      const apps = readJSON(APPS_KEY, []);
+      return Array.isArray(apps) ? apps : [];
+    }
+    function setApps(apps){
+      writeJSON(APPS_KEY, apps);
+    }
+
+    // Optional auth gate (keep commented if you don't want it yet)
+    const authUser = getAuthUser();
+    // if (!authUser) window.location.href = "login.html";
+
+    function isApplied(jobId){
+      const apps = getApps();
+      const uidVal = (authUser && authUser.id) ? authUser.id : "u_local";
+      return apps.some(a => a.jobId === jobId && (a.userId || "u_local") === uidVal);
+    }
+
+    function applyToJob(job){
+      if (isApplied(job.id)) return false;
+
+      const apps = getApps();
+      const uidVal = (authUser && authUser.id) ? authUser.id : "u_local";
+
+      apps.push({
+        id: uid("app"),
+        userId: uidVal,
+        jobId: job.id,
+        jobTitle: job.title,
+        farmName: job.employer?.name || "Employer",
+        wage: job.wageAmount,
+        wageType: job.wageType,
+        paymentMethod: job.paymentMethod || "",
+        location: job.location,
+        fullAddress: job.fullAddress || "",
+        distanceKm: job.distanceKm,
+        date: job.date,
+        time: job.time,
+        status: "pending",
+        createdAt: Date.now()
+      });
+
+      setApps(apps);
+      return true;
+    }
+
+    // ===== Jobs data =====
+    const jobs = [
+      {
+        id: "J101",
+        title: "Harvesting",
+        wageAmount: 650,
+        wageType: "day",
+        paymentMethod: "UPI / Cash",
+        location: "Kompally",
+        fullAddress: "Plot 12, Near Market Yard, Kompally, Hyderabad",
+        lat: 17.5427, lng: 78.4866,
+        distanceKm: 3.2,
+        date: "2026-02-22",
+        startTime: "07:00 AM",
+        time: "07:00 AM – 03:00 PM",
+        workHours: "8 hrs",
+        requirements: ["Comfortable with farm tools", "Bring gloves (if available)", "Basic experience preferred"],
+        workersNeeded: 12,
+        employer: { name: "Ramesh Farms", rating: 4.5 },
+        benefits: { food: true, transport: true, hours: "8 hrs" },
+        applied: false
+      },
+      {
+        id: "J102",
+        title: "Planting",
+        wageAmount: 90,
+        wageType: "hour",
+        paymentMethod: "UPI",
+        location: "Medchal",
+        fullAddress: "Main Road, Near Bus Stand, Medchal, Hyderabad",
+        lat: 17.6312, lng: 78.4848,
+        distanceKm: 6.4,
+        date: "2026-02-23",
+        startTime: "08:00 AM",
+        time: "08:00 AM – 01:00 PM",
+        workHours: "5 hrs",
+        requirements: ["Able to stand for long time", "No experience needed"],
+        workersNeeded: 8,
+        employer: { name: "GreenLeaf Nursery", rating: 4.1 },
+        benefits: { food: false, transport: true, hours: "5 hrs" },
+        applied: false
+      },
+      {
+        id: "J103",
+        title: "Packing",
+        wageAmount: 550,
+        wageType: "day",
+        paymentMethod: "Cash",
+        location: "Bowenpally",
+        fullAddress: "Warehouse Lane, Bowenpally, Hyderabad",
+        lat: 17.4685, lng: 78.4746,
+        distanceKm: 2.1,
+        date: "2026-02-22",
+        startTime: "10:00 AM",
+        time: "10:00 AM – 06:00 PM",
+        workHours: "8 hrs",
+        requirements: ["Careful handling of vegetables", "Can lift up to 10–15 kg"],
+        workersNeeded: 20,
+        employer: { name: "FreshPack Traders", rating: 4.3 },
+        benefits: { food: true, transport: false, hours: "8 hrs" },
+        applied: false
+      },
+      {
+        id: "J104",
+        title: "Harvesting",
+        wageAmount: 700,
+        wageType: "day",
+        paymentMethod: "UPI / Cash",
+        location: "Shamirpet",
+        fullAddress: "Farm Road, Shamirpet, Hyderabad",
+        lat: 17.5932, lng: 78.5785,
+        distanceKm: 9.8,
+        date: "2026-02-24",
+        startTime: "06:30 AM",
+        time: "06:30 AM – 02:30 PM",
+        workHours: "8 hrs",
+        requirements: ["Experience preferred", "Bring cap / water bottle"],
+        workersNeeded: 15,
+        employer: { name: "Sai Agro", rating: 4.0 },
+        benefits: { food: false, transport: false, hours: "8 hrs" },
+        applied: false
+      }
+    ];
+
+    // Sync applied state from workerApplications (real source of truth)
+    jobs.forEach(j => {
+      j.applied = isApplied(j.id);
+    });
+
+    const elGrid = document.getElementById("jobsGrid");
+    const elQ = document.getElementById("q");
+    const elType = document.getElementById("type");
+    const elSort = document.getElementById("sort");
+    const elDist = document.getElementById("dist");
+    const elCount = document.getElementById("countChip");
+
+    // Job Details modal elements
+    const modal = document.getElementById("modal");
+    const closeModal = document.getElementById("closeModal");
+    const mApply = document.getElementById("mApply");
+    const mTitle = document.getElementById("mTitle");
+    const mSub = document.getElementById("mSub");
+
+    const mAddress = document.getElementById("mAddress");
+    const mMap = document.getElementById("mMap");
+    const mDate = document.getElementById("mDate");
+    const mStart = document.getElementById("mStart");
+    const mHours = document.getElementById("mHours");
+    const mNeed = document.getElementById("mNeed");
+    const mWage = document.getElementById("mWage");
+    const mPay = document.getElementById("mPay");
+    const mReq = document.getElementById("mReq");
+    const mEmp = document.getElementById("mEmp");
+    const mRating = document.getElementById("mRating");
+    const mMiniTitle = document.getElementById("mMiniTitle");
+
+    // Toast
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+
+    // Filter sheet
+    const openFilters = document.getElementById("openFilters");
+    const filterOverlay = document.getElementById("filterOverlay");
+    const closeFilters = document.getElementById("closeFilters");
+    const applyFilters = document.getElementById("applyFilters");
+    const resetFilters = document.getElementById("resetFilters");
+    const mType = document.getElementById("mType");
+    const mSort = document.getElementById("mSort");
+    const mDist = document.getElementById("mDist");
+
+    function formatWage(j){ return `₹${j.wageAmount}`; }
+    function formatUnit(j){ return j.wageType === "hour" ? "/hour" : "/day"; }
+
+    function formatDateHuman(iso){
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric", weekday:"short" });
+    }
+
+    function urgencyBadge(iso){
+      const today = new Date(); today.setHours(0,0,0,0);
+      const job = new Date(iso + "T00:00:00"); job.setHours(0,0,0,0);
+      const diffDays = Math.round((job - today) / 86400000);
+      if(diffDays === 0) return `<span class="badge today">🟢 Starts today</span>`;
+      if(diffDays === 1) return `<span class="badge tomorrow">🟡 Starts tomorrow</span>`;
+      return "";
+    }
+
+    function sortJobs(list, mode){
+      const copy = [...list];
+      if (mode === "near") copy.sort((a,b)=>a.distanceKm - b.distanceKm);
+      if (mode === "wage") copy.sort((a,b)=>b.wageAmount - a.wageAmount);
+      if (mode === "date") copy.sort((a,b)=>a.date.localeCompare(b.date));
+      return copy;
+    }
+
+    function render(){
+      const q = elQ.value.trim().toLowerCase();
+      const type = elType.value;
+      const maxDist = Number(elDist.value);
+      const mode = elSort.value;
+
+      // keep applied flags fresh (if user returns from My Jobs)
+      jobs.forEach(j => j.applied = isApplied(j.id));
+
+      let list = jobs.filter(j=>{
+        const matchQ = !q || (j.title.toLowerCase().includes(q) || j.location.toLowerCase().includes(q));
+        const matchType = !type || j.title === type;
+        const matchDist = j.distanceKm <= maxDist;
+        return matchQ && matchType && matchDist;
+      });
+
+      list = sortJobs(list, mode);
+      elCount.textContent = `${list.length} job${list.length === 1 ? "" : "s"}`;
+
+      elGrid.innerHTML = list.map(j => `
+        <article class="card" data-id="${j.id}">
+          <div class="card-inner">
+            <div class="card-top">
+              <div>
+                <h3 class="job-title">
+                  ${j.title}
+                  ${j.applied ? `<span class="applied-badge">✅ Applied</span>` : ``}
+                </h3>
+
+                <div class="wage">
+                  <div class="amount">${formatWage(j)}</div>
+                  <div class="unit">${formatUnit(j)}</div>
+                </div>
+
+                <div class="payline">Payment: ${j.paymentMethod || "—"}</div>
+
+                <div style="margin-top:6px;">${urgencyBadge(j.date)}</div>
+              </div>
+              <div class="tag">${j.distanceKm.toFixed(1)} km</div>
+            </div>
+
+            <div class="subline">
+              <div>📍 <b>${j.location}</b> • ${j.distanceKm.toFixed(1)} km away</div>
+              <div>👥 <b>${j.workersNeeded}</b> needed</div>
+            </div>
+
+            <div class="meta">
+              <div class="meta-item">
+                <div class="k">Date</div>
+                <div class="v">${formatDateHuman(j.date)}</div>
+              </div>
+              <div class="meta-item">
+                <div class="k">Time</div>
+                <div class="v">${j.time}</div>
+              </div>
+            </div>
+
+            <div class="benefits">
+              ${j.benefits?.food ? `<span class="pill">🍛 Food</span>` : ``}
+              ${j.benefits?.transport ? `<span class="pill">🚌 Transport</span>` : ``}
+              <span class="pill neutral">⏱️ ${j.benefits?.hours || j.workHours || "—"}</span>
+            </div>
+
+            <div class="actions">
+              <button class="btn view" type="button" data-action="view">View</button>
+              <button class="btn apply ${j.applied ? "outline" : ""}" type="button" data-action="apply" ${j.applied ? "disabled" : ""}>
+                ${j.applied ? "Applied" : "Apply"}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      if(list.length === 0){
+        elGrid.innerHTML = `
+          <div class="card">
+            <div class="card-inner">
+              <h3 class="job-title">No jobs found</h3>
+              <p style="margin:0;color:var(--muted);font-size:13px;">
+                Try clearing filters or increasing distance.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toast.classList.remove("show"), 1400);
+    }
+
+    function openJob(j){
+      mTitle.textContent = `${j.title} • ${j.id}`;
+      mSub.textContent = `${formatWage(j)}${formatUnit(j)} • ${j.location} • ${j.distanceKm.toFixed(1)} km away`;
+
+      mMiniTitle.textContent = j.title;
+      mApply.dataset.id = j.id;
+      mApply.disabled = j.applied;
+      mApply.textContent = j.applied ? "Applied ✅" : "Apply";
+
+      mAddress.textContent = j.fullAddress || j.location;
+      const mapsUrl = (j.lat && j.lng)
+        ? `https://www.google.com/maps?q=${j.lat},${j.lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.fullAddress || j.location)}`;
+      mMap.href = mapsUrl;
+
+      mDate.textContent = formatDateHuman(j.date);
+      mStart.textContent = j.startTime || (j.time || "").split("–")[0]?.trim() || "—";
+      mHours.textContent = j.workHours || j.benefits?.hours || "—";
+      mNeed.textContent = j.workersNeeded;
+
+      mWage.textContent = `${formatWage(j)} ${formatUnit(j)}`;
+      mPay.textContent = j.paymentMethod || "—";
+
+      const reqList = (j.requirements && j.requirements.length)
+        ? `<ul style="margin:0;padding-left:18px;display:grid;gap:6px;">
+             ${j.requirements.map(r=>`<li>${r}</li>`).join("")}
+           </ul>`
+        : "—";
+      mReq.innerHTML = reqList;
+
+      mEmp.textContent = j.employer?.name || "—";
+      mRating.textContent = j.employer?.rating ? `⭐ ${j.employer.rating.toFixed(1)} / 5` : "—";
+
+      modal.classList.add("open");
+    }
+
+    function closeJob(){ modal.classList.remove("open"); }
+
+    // ===== Events =====
+    elQ.addEventListener("input", render);
+    elType.addEventListener("change", render);
+    elSort.addEventListener("change", render);
+    elDist.addEventListener("change", render);
+
+    elGrid.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-action]");
+      if(!btn) return;
+      const card = e.target.closest(".card");
+      const id = card?.dataset?.id;
+      const job = jobs.find(x=>x.id === id);
+      if(!job) return;
+
+      const action = btn.dataset.action;
+
+      if(action === "view") openJob(job);
+
+      if(action === "apply"){
+        if(job.applied) return;
+
+        const ok = applyToJob(job);
+        if(!ok) return;
+
+        job.applied = true;
+        showToast("Applied ✅ (Pending)");
+        render();
+      }
+    });
+
+    closeModal.addEventListener("click", closeJob);
+    document.getElementById("modal").addEventListener("click", (e)=>{
+      if(e.target.id === "modal") closeJob();
+    });
+
+    // Modal apply (REAL MVP FLOW)
+    mApply.addEventListener("click", ()=>{
+      const id = mApply.dataset.id;
+      const job = jobs.find(x => x.id === id);
+      if (!job) return;
+
+      const ok = applyToJob(job);
+      if(!ok) return;
+
+      job.applied = true;
+      showToast("Applied ✅ (Pending)");
+      closeJob();
+      render();
+    });
+
+    // ===== Filter sheet logic =====
+    function openFilterSheet(){
+      mType.value = elType.value;
+      mSort.value = elSort.value;
+      mDist.value = elDist.value;
+      filterOverlay.classList.add("open");
+      filterOverlay.setAttribute("aria-hidden", "false");
+    }
+    function closeFilterSheet(){
+      filterOverlay.classList.remove("open");
+      filterOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    openFilters.addEventListener("click", openFilterSheet);
+    closeFilters.addEventListener("click", closeFilterSheet);
+    filterOverlay.addEventListener("click", (e)=>{ if(e.target === filterOverlay) closeFilterSheet(); });
+
+    applyFilters.addEventListener("click", ()=>{
+      elType.value = mType.value;
+      elSort.value = mSort.value;
+      elDist.value = mDist.value;
+      closeFilterSheet();
+      render();
+    });
+
+    resetFilters.addEventListener("click", ()=>{
+      mType.value = "";
+      mSort.value = "near";
+      mDist.value = "5";
+    });
+
+    render();
+  </script>
+</body>
+</html>

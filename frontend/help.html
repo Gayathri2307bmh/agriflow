@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Help</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Help</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="center">
+          <div class="panel card">
+            <h2 style="margin:0 0 8px;">Help and Support</h2>
+            <p class="small">Use these checks before reporting an issue.</p>
+
+            <ul class="small">
+              <li>OTP for MVP is <b>123456</b>.</li>
+              <li>Backend health URL: <b>http://localhost:4000/api/health</b>.</li>
+              <li>If role is wrong, logout and choose role again.</li>
+            </ul>
+
+            <button class="btn full" onclick="goBack()">Go Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    requireLogin();
+    renderHeaderControls();
+    function goBack() {
+      const role = getRole();
+      if (role === "farmer") nav("farmers.html");
+      else nav("workers.html");
+    }
+  </script>
+</body>
+</html>

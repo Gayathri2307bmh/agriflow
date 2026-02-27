@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"><span class="page-chip">Sign Up</span></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="center">
+          <div class="panel card">
+            <h2 style="margin-top:0;">Create your account</h2>
+            <p class="small">MVP: we store details locally. OTP verification happens on login.</p>
+
+            <label class="label">Full Name</label>
+            <input class="input" id="name" placeholder="Your name" />
+
+            <label class="label">Mobile Number</label>
+            <input class="input" id="phone" placeholder="+91 98765 43210" />
+
+            <label class="label">I am a</label>
+            <select class="input" id="role">
+              <option value="worker">Worker</option>
+              <option value="farmer">Farmer</option>
+            </select>
+
+            <button class="btn" style="margin-top:14px;" onclick="signup()">Continue</button>
+            <p class="small" id="msg" style="margin-top:10px;"></p>
+
+            <hr class="sep" />
+            <button class="btn secondary" onclick="nav('login.html')">Already have account? Login</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeaderControls({ hideSignup: true });
+
+    function signup(){
+      const name = $("name").value.trim();
+      const phone = $("phone").value.trim();
+      const role = String($("role").value || "").toLowerCase();
+
+      if(!name || !phone){
+        $("msg").innerText = "Enter name and phone.";
+        return;
+      }
+
+      // Call backend to create user
+      (async function(){
+        try{
+          $("msg").innerText = "Creating account...";
+          const data = await api('/api/signup', {
+            method: 'POST',
+            body: JSON.stringify({ name, phone, role })
+          });
+
+          // Store locally for frontend convenience
+          localStorage.setItem("name", name);
+          localStorage.setItem("role", role);
+          localStorage.setItem("phone", phone);
+
+          $("msg").innerText = "Account created. Proceed to login.";
+          setTimeout(() => nav("login.html"), 600);
+        }catch(e){
+          $("msg").innerText = e.message || 'Signup failed.';
+        }
+      })();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Connecting Farmers and Workers</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap");
+
+    :root {
+      --bg-a: #f5f2e8;
+      --bg-b: #dbe6d1;
+      --ink: #122018;
+      --muted: #4f6056;
+      --card: rgba(255, 255, 255, 0.78);
+      --line: rgba(18, 32, 24, 0.14);
+      --worker: #1d9a8a;
+      --farmer: #d2872a;
+      --primary: #234a30;
+    }
+
+    body {
+      font-family: "Sora", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at -5% -20%, #f7c487 0%, transparent 60%),
+        radial-gradient(700px 360px at 105% 8%, #8bc39f 0%, transparent 60%),
+        linear-gradient(160deg, var(--bg-a), var(--bg-b));
+    }
+
+    .landing {
+      min-height: calc(100vh - 92px);
+      padding: 28px;
+      display: grid;
+      align-items: center;
+    }
+
+    .landing-grid {
+      max-width: 1160px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 26px;
+    }
+
+    .hero {
+      padding: 16px 8px 16px 2px;
+      animation: enterUp 0.8s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hero h1 {
+      margin: 14px 0 14px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(34px, 6vw, 62px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      max-width: 13ch;
+    }
+
+    .hero-sub {
+      max-width: 42ch;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.62);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+      animation: enterUp 0.95s ease both;
+    }
+
+    .flow-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flow-card::after {
+      content: "";
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 999px;
+      right: -30px;
+      top: -34px;
+      opacity: 0.16;
+      animation: floatOrb 6s ease-in-out infinite;
+    }
+
+    .flow-card.worker::after { background: var(--worker); }
+    .flow-card.farmer::after { background: var(--farmer); }
+
+    .flow-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .flow-title {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .flow-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .flow-text {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .entry-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      font-family: inherit;
+    }
+
+    .entry-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .entry-btn:active {
+      transform: translateY(0);
+    }
+
+    .worker .entry-btn.primary {
+      background: linear-gradient(135deg, #138778, #27b09f);
+      color: #fff;
+    }
+
+    .farmer .entry-btn.primary {
+      background: linear-gradient(135deg, #be7113, #e19a3f);
+      color: #fff;
+    }
+
+    .entry-btn.secondary {
+      background: #f0f3ee;
+      border: 1px solid rgba(18, 32, 24, 0.12);
+      color: var(--ink);
+    }
+
+    .signup {
+      border: 1px dashed var(--line);
+      background: rgba(255, 255, 255, 0.58);
+      border-radius: 16px;
+      padding: 13px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .signup button {
+      margin-top: 9px;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .otp-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    @media (max-width: 980px) {
+      .landing-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding-right: 0;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .landing {
+        padding: 16px;
+      }
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+      .flow-title {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center"></div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <section class="landing">
+        <div class="landing-grid">
+          <article class="hero">
+            <span class="eyebrow">Agri Hiring Network</span>
+            <h1>Right workers. Right fields. Right now.</h1>
+            <p class="hero-sub">
+              A focused marketplace for farm hiring with clear wages, faster matching, and simple OTP access for both workers and farmers.
+            </p>
+            <div class="stats">
+              <span class="pill">Local Hiring</span>
+              <span class="pill">Clear Daily Wages</span>
+              <span class="pill">Fast Applications</span>
+            </div>
+          </article>
+
+          <div class="stack">
+            <article class="flow-card worker">
+              <div class="flow-head">
+                <h3 class="flow-title">Worker Flow</h3>
+                <span class="flow-tag">Apply Fast</span>
+              </div>
+              <p class="flow-text">Browse jobs near you, apply instantly, and track opportunities in one place.</p>
+              <div class="btn-row">
+                <button class="entry-btn primary" type="button" onclick="goLogin('worker')">Worker Login</button>
+                <button class="entry-btn secondary" type="button" onclick="openDashboard('worker')">Dashboard</button>
+              </div>
+            </article>
+
+            <article class="flow-card farmer">
+              <div class="flow-head">
+                <h3 class="flow-title">Farmer Flow</h3>
+                <span class="flow-tag">Hire Smart</span>
+              </div>
+              <p class="flow-text">Post work details, receive applications, and manage hiring with less friction.</p>
+              <div class="btn-row">
+                <button class="entry-btn primary" type="button" onclick="goLogin('farmer')">Farmer Login</button>
+                <button class="entry-btn secondary" type="button" onclick="openDashboard('farmer')">Dashboard</button>
+              </div>
+            </article>
+
+            <div class="signup">
+              Need a new account?
+              <div><button type="button" onclick="nav('signup.html')">Create Account</button></div>
+              <div class="otp-note">MVP OTP: 123456</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeaderControls();
+
+    function goLogin(role) {
+      localStorage.setItem("role", role);
+      window.location.href = "login.html";
+    }
+
+    function openDashboard(role) {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        localStorage.setItem("role", role);
+        window.location.href = "login.html";
+        return;
+      }
+      goToDashboard();
+    }
+  </script>
+</body>
+</html>

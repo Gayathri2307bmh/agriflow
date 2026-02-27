@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow - Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <div class="shell">
+      <div class="topbar">
+        <div class="header-left">
+          <a href="index.html" class="logo-link">
+            <img src="agriflow-logo.png" alt="AgriFlow logo" class="logo-img" />
+            <span class="brand-name">AgriFlow</span>
+          </a>
+        </div>
+        <div class="header-center">
+          <span class="page-chip" id="pageTitle">Login</span>
+        </div>
+        <div class="header-right" id="headerRight"></div>
+      </div>
+
+      <div class="content">
+        <div class="center">
+          <div class="panel card">
+            <h2 style="margin:0 0 6px;" id="loginTitle">Login</h2>
+            <p class="small" style="margin:0 0 18px;">OTP login. No passwords.</p>
+
+            <div id="toast" class="toast"></div>
+
+            <div id="stepPhone">
+              <label class="label">Mobile Number</label>
+              <input class="input" id="phone" placeholder="+91 98765 43210" />
+              <div id="rolePicker"></div>
+              <button class="btn full" style="margin-top:12px;" onclick="requestOtp()">Get OTP</button>
+              <p class="small">MVP OTP is <b>123456</b>.</p>
+            </div>
+
+            <div id="stepOtp" style="display:none;">
+              <label class="label">Enter OTP</label>
+              <input class="input" id="otp" placeholder="123456" />
+              <button class="btn full" style="margin-top:12px;" onclick="verifyOtp()">Verify and Continue</button>
+              <p class="small">
+                <a href="#" onclick="backToPhone();return false;">Change number</a>
+              </p>
+            </div>
+
+            <p class="small" id="msg" style="margin-top:10px;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    renderHeaderControls({ hideLogin: true });
+
+    let role = String(getRole() || "").toLowerCase();
+    if (getToken() && role) {
+      window.location.href = getDashboardByRole(role);
+    }
+
+    function renderRolePicker() {
+      const host = $("rolePicker");
+      if (!host) return;
+      if (role) {
+        host.innerHTML = "";
+        return;
+      }
+
+      host.innerHTML = `
+        <label class="label">I am a</label>
+        <select class="input" id="loginRole">
+          <option value="worker">Worker</option>
+          <option value="farmer">Farmer</option>
+        </select>
+      `;
+
+      document.getElementById("loginRole").addEventListener("change", (e) => {
+        role = e.target.value;
+        updateTitle();
+      });
+    }
+
+    function updateTitle() {
+      $("loginTitle").innerText = role === "farmer" ? "Farmer Login" : "Worker Login";
+      $("pageTitle").innerText = role === "farmer" ? "Farmer Login" : "Worker Login";
+    }
+
+    renderRolePicker();
+    updateTitle();
+
+    function setMsg(t) { $("msg").innerText = t || ""; }
+
+    function toast(message, type = "ok") {
+      const el = $("toast");
+      if (!el) return;
+      el.className = "toast " + (type === "err" ? "err" : "ok");
+      el.textContent = message;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.className = "toast";
+        el.textContent = "";
+      }, 3000);
+    }
+
+    function isServerDownError(err) {
+      const msg = (err && err.message ? err.message : "").toLowerCase();
+      return msg.includes("failed to fetch") ||
+        msg.includes("networkerror") ||
+        msg.includes("load failed") ||
+        msg.includes("request failed");
+    }
+
+    async function requestOtp() {
+      const phone = $("phone").value.trim();
+      const selectedRole = (getRole() || (document.getElementById("loginRole") ? document.getElementById("loginRole").value : "") || "").toLowerCase();
+      if (selectedRole) localStorage.setItem("role", selectedRole);
+      if (!phone) {
+        setMsg("Enter phone number.");
+        return;
+      }
+
+      try {
+        setMsg("Sending OTP...");
+        const data = await api("/api/auth/request-otp", {
+          method: "POST",
+          body: JSON.stringify({ phone, role: selectedRole })
+        });
+
+        setMsg(data.message || "OTP sent.");
+        toast(data.message || "OTP sent.", "ok");
+        localStorage.setItem("phone", phone);
+        $("stepPhone").style.display = "none";
+        $("stepOtp").style.display = "block";
+      } catch (e) {
+        if (isServerDownError(e)) toast("Server not running. Start backend and check /api/health.", "err");
+        else toast(e.message || "Something went wrong", "err");
+        setMsg(e.message || "Error");
+      }
+    }
+
+    async function verifyOtp() {
+      const phone = localStorage.getItem("phone") || $("phone").value.trim();
+      const otp = $("otp").value.trim();
+      if (!otp) {
+        setMsg("Enter OTP.");
+        return;
+      }
+
+      try {
+        setMsg("Verifying...");
+        const data = await api("/api/auth/verify-otp", {
+          method: "POST",
+          body: JSON.stringify({ phone, otp })
+        });
+
+        setSession({ token: data.token, role: String(data.role || "").toLowerCase(), phone });
+        toast("Login successful", "ok");
+        window.location.href = getDashboardByRole(data.role);
+      } catch (e) {
+        if (isServerDownError(e)) toast("Server not running. Start backend and check /api/health.", "err");
+        else toast(e.message || "OTP verification failed", "err");
+        setMsg(e.message || "Error");
+      }
+    }
+
+    function backToPhone() {
+      localStorage.removeItem("phone");
+      $("otp").value = "";
+      $("stepOtp").style.display = "none";
+      $("stepPhone").style.display = "block";
+      setMsg("");
+    }
+  </script>
+</body>
+</html>

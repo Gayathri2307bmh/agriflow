@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow • Signup</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f4;
+      --surface:#ffffff;
+      --text:#101210;
+      --muted:#5a5f5a;
+      --border: rgba(16,18,16,.12);
+      --brand:#2f7a3f;
+      --brand2:#1f5a2c;
+      --radius: 16px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .topbar{
+      height:84px;
+      padding: 0 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      text-decoration:none; color: var(--text);
+      font-weight: 900;
+    }
+    .brand__img{
+      width:44px; height:44px; border-radius:12px;
+      border:1px solid var(--border); background:#fff; object-fit:cover;
+    }
+    .brand__fallback{
+      width:44px; height:44px; border-radius:999px;
+      display:none; place-items:center;
+      background: linear-gradient(135deg, var(--brand2), var(--brand));
+      color:#fff;
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items:start;
+    }
+    .card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    h1{ margin:0; font-size: 26px; letter-spacing:-.3px; }
+    p{ margin: 8px 0 0; color: var(--muted); font-weight: 650; }
+
+    .form{
+      margin-top: 14px;
+      display:grid;
+      gap: 10px;
+    }
+    label{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    input, select{
+      width:100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background:#fff;
+      outline:none;
+      font-weight: 750;
+    }
+    input:focus, select:focus{
+      border-color: rgba(47,122,63,.55);
+      box-shadow: 0 0 0 4px rgba(47,122,63,.12);
+    }
+
+    .btn{
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background:#fff;
+      font-weight: 900;
+      cursor:pointer;
+    }
+    .btn.primary{
+      border:none;
+      background: linear-gradient(90deg, var(--brand2), var(--brand));
+      color:#fff;
+    }
+    .small{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 750;
+      margin-top: 10px;
+    }
+    .link{
+      color: var(--brand2);
+      font-weight: 900;
+      text-decoration:none;
+    }
+    .notice{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:#fff;
+      padding: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .err{
+      display:none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(220,0,0,.25);
+      background: rgba(220,0,0,.06);
+      color: #8a1010;
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px){
+      .wrap{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="./login.html" aria-label="AgriFlow">
+      <img class="brand__img"
+           src="../assets/agriflow-logo.png"
+           alt="AgriFlow"
+           onerror="this.style.display='none'; document.querySelector('.brand__fallback').style.display='grid';" />
+      <span class="brand__fallback" aria-hidden="true">🌿</span>
+      <span>AgriFlow</span>
+    </a>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>Create your worker account</h1>
+      <p>One account. One profile. Clean hiring.</p>
+
+      <div class="notice">
+        MVP note: This signup is stored in <b>localStorage</b>. Later we replace it with real OTP + server auth.
+      </div>
+    </section>
+
+    <section class="card">
+      <h1 style="font-size:18px;">Signup</h1>
+      <p style="margin-top:6px;">Fill details and continue.</p>
+
+      <div class="err" id="errBox">Error</div>
+
+      <form class="form" id="signupForm">
+        <div>
+          <label>Full Name</label>
+          <input id="name" type="text" placeholder="e.g., Gayathri" required />
+        </div>
+
+        <div>
+          <label>Phone Number</label>
+          <input id="phone" type="tel" placeholder="10-digit number" required />
+        </div>
+
+        <div>
+          <label>Create Password</label>
+          <input id="pass" type="password" placeholder="Min 4 chars" required />
+        </div>
+
+        <div>
+          <label>Role</label>
+          <select id="role">
+            <option value="worker" selected>Worker</option>
+          </select>
+        </div>
+
+        <button class="btn primary" type="submit">Create Account</button>
+
+        <div class="small">
+          Already have an account?
+          <a class="link" href="./login.html">Login</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // If already logged in, go dashboard
+    const existing = JSON.parse(localStorage.getItem("authUser") || "null");
+    if (existing) window.location.href = "./workers.html";
+
+    const form = document.getElementById("signupForm");
+    const errBox = document.getElementById("errBox");
+
+    function showErr(msg){
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function readUsers(){
+      try { return JSON.parse(localStorage.getItem("users") || "[]"); }
+      catch(e){ return []; }
+    }
+    function writeUsers(users){
+      localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errBox.style.display = "none";
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const pass = document.getElementById("pass").value;
+      const role = document.getElementById("role").value;
+
+      if (!name || name.length < 2) return showErr("Enter your full name.");
+      if (!/^\d{10}$/.test(phone)) return showErr("Phone must be exactly 10 digits.");
+      if (!pass || pass.length < 4) return showErr("Password must be at least 4 characters.");
+
+      const users = readUsers();
+      const exists = users.some(u => u.phone === phone);
+      if (exists) return showErr("This phone number already has an account. Login instead.");
+
+      const user = {
+        id: "u_" + Date.now(),
+        name,
+        phone,
+        pass,
+        role,
+        createdAt: Date.now()
+      };
+
+      users.push(user);
+      writeUsers(users);
+
+      // Auto-login
+      localStorage.setItem("authUser", JSON.stringify({
+        id: user.id,
+        name: user.name,
+        phone: user.phone,
+        role: user.role
+      }));
+
+      window.location.href = "./workers.html";
+    });
+  </script>
+</body>
+</html>

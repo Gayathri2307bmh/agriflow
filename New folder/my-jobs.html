@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgriFlow • My Jobs</title>
+
+  <style>
+    :root{
+      --bg:#f6f7f4;
+      --surface:#ffffff;
+      --text:#101210;
+      --muted:#5a5f5a;
+      --border: rgba(16,18,16,.12);
+      --brand:#2f7a3f;
+      --brand2:#1f5a2c;
+      --radius:16px;
+      --shadow: 0 14px 40px rgba(0,0,0,.08);
+      --shadow-soft: 0 10px 22px rgba(0,0,0,.06);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246,247,244,.84);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 160px;
+    }
+    .brand-badge{
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), #55b36b);
+      box-shadow: 0 10px 18px rgba(47,122,63,.22);
+    }
+    .brand h1{ font-size: 14px; margin:0; letter-spacing:.2px; }
+    .brand p{ margin:0; font-size:12px; color: var(--muted); }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip b{ color: var(--text); font-weight: 800; }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 92px;
+    }
+
+    .hero{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .hero h2{ margin:0; font-size: 22px; line-height: 1.15; }
+    .hero p{ margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+
+    .tabs{
+      display:flex;
+      gap: 8px;
+      margin: 14px 0 16px;
+      flex-wrap: wrap;
+    }
+    .tab{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.85);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor:pointer;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tab.active{
+      background: rgba(47,122,63,.10);
+      border-color: rgba(47,122,63,.22);
+      color: var(--brand2);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 840px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+      overflow:hidden;
+    }
+    .card-inner{
+      padding: 14px;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top{
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-start;
+      gap: 12px;
+    }
+    .title{
+      margin:0;
+      font-size: 16px;
+      font-weight: 900;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+    .status{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid rgba(47,122,63,.25);
+      background: rgba(47,122,63,.12);
+      color: var(--brand2);
+      white-space: nowrap;
+    }
+
+    .wage{
+      display:flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .wage .amount{ font-size: 26px; font-weight: 900; }
+    .wage .unit{ color: var(--muted); font-size: 12px; font-weight: 800; }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(47,122,63,.22);
+      background: rgba(47,122,63,.08);
+      color: var(--brand2);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .subline{
+      display:flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .subline b{ color: var(--text); }
+
+    .meta{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(16,18,16,.14);
+    }
+    .meta-item{
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(16,18,16,.03);
+      border: 1px solid rgba(16,18,16,.06);
+      min-height: 52px;
+    }
+    .meta-item .k{ color: var(--muted); font-size: 12px; }
+    .meta-item .v{ color: var(--text); font-size: 13px; font-weight: 900; }
+
+    .actions{
+      display:flex;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .btn{
+      border:0;
+      outline:0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor:pointer;
+      width: 100%;
+    }
+    .btn.primary{
+      background: linear-gradient(135deg, var(--brand), #55b36b);
+      color:#fff;
+      box-shadow: 0 12px 20px rgba(47,122,63,.22);
+    }
+    .btn.ghost{
+      background: rgba(16,18,16,.06);
+      color: var(--text);
+      border: 1px solid rgba(16,18,16,.10);
+    }
+    .btn.danger{
+      background: rgba(180,35,24,.10);
+      border: 1px solid rgba(180,35,24,.20);
+      color: #8a1c13;
+    }
+
+    .empty{
+      background: var(--surface);
+      border: 1px dashed rgba(16,18,16,.20);
+      border-radius: var(--radius);
+      padding: 18px;
+      color: var(--muted);
+    }
+
+    /* Bottom nav */
+    .bottom-nav{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 60;
+    }
+    .bottom-inner{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .navbtn{
+      display:flex;
+      flex-direction: column;
+      align-items:center;
+      justify-content:center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor:pointer;
+    }
+    .navbtn.active{
+      background: rgba(47,122,63,.10);
+      border-color: rgba(47,122,63,.18);
+      color: var(--brand2);
+    }
+    .dot{ width: 8px; height: 8px; border-radius: 999px; background: currentColor; opacity: .7; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true"></div>
+        <div>
+          <h1>AgriFlow</h1>
+          <p>Worker • My Jobs</p>
+        </div>
+      </div>
+      <div class="chip">
+        ✅ <b id="countChip">0</b> applied
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h2>My Jobs</h2>
+        <p>Your applied jobs, tracked clearly. No confusion.</p>
+      </div>
+      <a class="chip" href="workers-jobs.html">← Back to Jobs</a>
+    </section>
+
+    <div class="tabs" aria-label="Tabs">
+      <button class="tab active" id="tabUpcoming" type="button">Upcoming</button>
+      <button class="tab" id="tabAll" type="button">All Applied</button>
+    </div>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <div class="bottom-inner">
+      <button class="navbtn" type="button" onclick="location.href='index.html'"><div class="dot"></div>Home</button>
+      <button class="navbtn" type="button" onclick="location.href='workers-jobs.html'"><div class="dot"></div>Jobs</button>
+      <button class="navbtn active" type="button"><div class="dot"></div>My Jobs</button>
+      <button class="navbtn" type="button" onclick="location.href='profile.html'"><div class="dot"></div>Profile</button>
+    </div>
+  </nav>
+
+  <script>
+    // ===== MUST MATCH Jobs page localStorage key =====
+    const appliedStoreKey = "agriflow_applied_jobs";
+
+    function loadApplied(){
+      try{ return JSON.parse(localStorage.getItem(appliedStoreKey)) || []; }
+      catch{ return []; }
+    }
+    function saveApplied(ids){
+      localStorage.setItem(appliedStoreKey, JSON.stringify(ids));
+    }
+
+    // ===== SAME DUMMY JOBS DATA (so My Jobs can display details) =====
+    // Later: replace with API fetch
+    const jobs = [
+      {
+        id: "J101", title: "Harvesting", wageAmount: 650, wageType: "day",
+        paymentMethod: "UPI / Cash",
+        location: "Kompally", distanceKm: 3.2,
+        date: "2026-02-22", time: "07:00 AM – 03:00 PM", workersNeeded: 12
+      },
+      {
+        id: "J102", title: "Planting", wageAmount: 90, wageType: "hour",
+        paymentMethod: "UPI",
+        location: "Medchal", distanceKm: 6.4,
+        date: "2026-02-23", time: "08:00 AM – 01:00 PM", workersNeeded: 8
+      },
+      {
+        id: "J103", title: "Packing", wageAmount: 550, wageType: "day",
+        paymentMethod: "Cash",
+        location: "Bowenpally", distanceKm: 2.1,
+        date: "2026-02-22", time: "10:00 AM – 06:00 PM", workersNeeded: 20
+      },
+      {
+        id: "J104", title: "Harvesting", wageAmount: 700, wageType: "day",
+        paymentMethod: "UPI / Cash",
+        location: "Shamirpet", distanceKm: 9.8,
+        date: "2026-02-24", time: "06:30 AM – 02:30 PM", workersNeeded: 15
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    const countChip = document.getElementById("countChip");
+
+    const tabUpcoming = document.getElementById("tabUpcoming");
+    const tabAll = document.getElementById("tabAll");
+
+    let mode = "upcoming"; // upcoming | all
+
+    function formatUnit(j){ return j.wageType === "hour" ? "/hour" : "/day"; }
+    function formatDateHuman(iso){
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric", weekday:"short" });
+    }
+
+    function isUpcoming(iso){
+      const today = new Date(); today.setHours(0,0,0,0);
+      const job = new Date(iso + "T00:00:00"); job.setHours(0,0,0,0);
+      return job >= today;
+    }
+
+    function render(){
+      const appliedIds = loadApplied();
+      countChip.textContent = appliedIds.length;
+
+      const appliedJobs = jobs.filter(j => appliedIds.includes(j.id));
+      const list = (mode === "upcoming")
+        ? appliedJobs.filter(j => isUpcoming(j.date)).sort((a,b)=>a.date.localeCompare(b.date))
+        : appliedJobs.sort((a,b)=>a.date.localeCompare(b.date));
+
+      if(list.length === 0){
+        grid.innerHTML = `
+          <div class="empty" style="grid-column:1/-1;">
+            <b style="color:var(--text);">No jobs here.</b><br>
+            ${mode === "upcoming"
+              ? "You have no upcoming applied jobs. Apply for jobs to see them here."
+              : "You haven’t applied to any jobs yet."}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(j => `
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-top">
+              <div>
+                <h3 class="title">${j.title} <span class="status">✅ Applied</span></h3>
+                <div class="wage">
+                  <div class="amount">₹${j.wageAmount}</div>
+                  <div class="unit">${formatUnit(j)}</div>
+                </div>
+                <div class="subline" style="margin-top:6px;">
+                  <div>📍 <b>${j.location}</b> • ${j.distanceKm.toFixed(1)} km away</div>
+                  <div>👥 <b>${j.workersNeeded}</b> needed</div>
+                </div>
+              </div>
+              <div class="tag">${j.distanceKm.toFixed(1)} km</div>
+            </div>
+
+            <div class="meta">
+              <div class="meta-item">
+                <div class="k">Date</div>
+                <div class="v">${formatDateHuman(j.date)}</div>
+              </div>
+              <div class="meta-item">
+                <div class="k">Time</div>
+                <div class="v">${j.time}</div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn ghost" type="button" onclick="location.href='workers-jobs.html'">View in Jobs</button>
+              <button class="btn danger" type="button" data-id="${j.id}">Remove</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Remove handler
+    grid.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-id]");
+      if(!btn) return;
+      const id = btn.dataset.id;
+
+      const applied = loadApplied().filter(x => x !== id);
+      saveApplied(applied);
+      render();
+    });
+
+    // Tabs
+    tabUpcoming.addEventListener("click", ()=>{
+      mode = "upcoming";
+      tabUpcoming.classList.add("active");
+      tabAll.classList.remove("active");
+      render();
+    });
+    tabAll.addEventListener("click", ()=>{
+      mode = "all";
+      tabAll.classList.add("active");
+      tabUpcoming.classList.remove("active");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
